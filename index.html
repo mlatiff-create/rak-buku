@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rak Buku</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#2b2622;--muted:#746b63;--line:#ddd6ce;--field:#faf8f5;
+--ease:cubic-bezier(.3,.05,.12,1);
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='260'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .11' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .025 0 0 0 0 .01 2.1 0 0 0 -.72'/%3E%3C/filter%3E%3Crect width='900' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
+--cloth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75 .5' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23c)' opacity='.42'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--ink:#ece7e1;--muted:#a59c93;--line:#3b3632;--field:#242220}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:20px 16px 36px}
+header{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-bottom:14px}
+h1{font:600 25px/1.2 Georgia,serif;margin:0}
+#count{color:var(--muted);margin-right:auto}
+input,select{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-width:0}
+#q{width:190px}
+:focus-visible{outline:3px solid #e8a33d;outline-offset:2px}
+#note{color:var(--muted);font-size:13px;margin:0 0 12px}
+#sum{margin:-4px 0 14px;color:var(--muted)}#sum b{color:var(--ink);font-weight:600}
+
+/* ---------- Rak ---------- */
+.case{padding:17px 17px 0;border-radius:5px;
+ background:linear-gradient(90deg,#ffe2b826,#0000 9px,#0005 16px,#0000 17px calc(100% - 17px),#0006 calc(100% - 16px),#0000 calc(100% - 9px),#0005),linear-gradient(#ffe2b83d,#0000 5px),var(--grain),#734a2d;
+ box-shadow:0 26px 40px -22px #000a,0 5px 10px -4px #0006,inset 0 0 0 1px #2b170b}
+#shelves{position:relative}
+.shelf{position:relative;height:238px;display:flex;align-items:flex-end;padding:0 14px 23px;
+ background:
+  linear-gradient(#0000 calc(100% - 37px),#150a05cc calc(100% - 37px),#2a160bb0 calc(100% - 29px),#ffdca514 calc(100% - 16px)),
+  linear-gradient(90deg,#000c,#0000 26px calc(100% - 26px),#000c),
+  linear-gradient(#000d,#0007 7px,#0000 26px),
+  radial-gradient(ellipse 58% 105% at 50% 0,#ffc67852,#ffb55a1a 55%,#0000 80%),
+  linear-gradient(#0000 45%,#0007 92%),
+  repeating-linear-gradient(90deg,#0007 0 1px,#ffe0b011 1px 2px,#0000 2px 131px),
+  var(--grain),#52331f}
+.shelf::after{content:"";position:absolute;inset:auto -4px 0;height:16px;border-radius:1px;
+ background:linear-gradient(#ffe3b866,#ffe3b81a 2px,#0000 45%,#0007),var(--grain),#835636;box-shadow:0 9px 13px -2px #000b,0 2px 2px #0008}
+.label{position:absolute;z-index:3;left:16px;bottom:1px;max-width:75%;height:15px;padding:0 13px;border-radius:2px;color:#352107;
+ font:700 10.5px/15px Georgia,serif;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px #ffeebb80;
+ background:radial-gradient(circle at 6px 50%,#4e340e 1.4px,#0000 2px),radial-gradient(circle at calc(100% - 6px) 50%,#4e340e 1.4px,#0000 2px),linear-gradient(100deg,#a67c35,#e9cb82 35%,#c49a4c 60%,#dcb968 80%,#94692a);
+ box-shadow:0 1px 2px #000b,inset 0 1px #fff2c480,inset 0 -1px #5c3f1380}
+.decor{margin-left:auto;margin-right:10px;flex:none;pointer-events:none;filter:drop-shadow(5px 2px 4px #0009)}
+.empty{color:#eadfc4;margin:auto;padding-bottom:30px;text-align:center}
+.base{height:20px;background:linear-gradient(#000a,#0000 9px)}
+
+/* ---------- Buku di rak ---------- */
+.book{appearance:none;border:0;padding:0;margin:0;background:none;flex:none;position:relative;display:block;cursor:pointer;
+ width:var(--w);height:var(--h);color:var(--fg);transform-origin:50% 100%;transition:transform .38s var(--ease)}
+.book::before{content:"";position:absolute;inset:3px 0 0;border-radius:3px;box-shadow:7px 1px 11px #000a,0 5px 5px -1px #000c}
+.spine{transform-origin:0 100%}
+.spine:hover,.spine:focus-visible{transform:translateY(-7px) scale(1.035);z-index:2}
+.front{margin:0 9px}
+.front:hover,.front:focus-visible{transform:translateY(-6px) scale(1.03);z-index:2}
+.flat:hover,.flat:focus-visible{transform:translateX(9px);z-index:2}
+.stack{flex:none;width:176px;margin:0 9px;display:flex;flex-direction:column;align-items:center}
+
+.sp{--light:linear-gradient(90deg,#000b,#0004 9%,#fff3 25%,#ffffff1c 40%,#0000 58%,#0005 86%,#000b);
+ position:absolute;left:0;top:0;width:var(--sw);height:var(--sh);border-radius:3px 3px 1px 1px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+ color:var(--fg);background:linear-gradient(#fff5,#0000 2px,#0000 calc(100% - 3px),#0008),var(--light),var(--cloth),var(--c)}
+.flat .sp{--light:linear-gradient(90deg,#000b,#0006 14%,#0000 42%,#ffffff1c 60%,#fff3 76%,#0003 92%,#0008);left:calc((var(--w) - var(--sw))/2);top:calc((var(--h) - var(--sh))/2);transform:rotate(-90deg)}
+.sp::before{content:"";position:absolute;left:0;right:0;top:6%;bottom:6%;opacity:.85;
+ background:linear-gradient(var(--foil) 0 1px,#0000 1px 4px,var(--foil) 4px 6px,#0000 6px calc(100% - 6px),var(--foil) calc(100% - 6px) calc(100% - 4px),#0000 calc(100% - 4px) calc(100% - 1px),var(--foil) calc(100% - 1px))}
+.sp.ribbed::after{content:"";position:absolute;inset:0;
+ --r:#fff5 0,#ffffff14 2px,#0007 5px,#0000 7px;
+ background:linear-gradient(var(--r)) 0 11%/100% 7px no-repeat,linear-gradient(var(--r)) 0 89%/100% 7px no-repeat}
+.sp b{position:relative;z-index:1;writing-mode:vertical-rl;white-space:pre;text-align:center;font:600 var(--fs)/1.16 var(--ff);text-shadow:0 1px 1px var(--deb)}
+
+.cover{position:absolute;inset:0;overflow:hidden;border-radius:2px 4px 4px 2px;color:var(--fg);display:flex;flex-direction:column;align-items:center;text-align:center;
+ padding:calc(var(--u)*17) calc(var(--u)*13) calc(var(--u)*15) calc(var(--u)*19);background:var(--cloth),var(--c)}
+.cover::before{content:"";position:absolute;inset:calc(var(--u)*8) calc(var(--u)*7) calc(var(--u)*8) calc(var(--u)*13);border:1px solid var(--foil);outline:1px solid var(--foil);outline-offset:calc(var(--u)*-4);opacity:.6;border-radius:1px}
+.cover::after{content:"";position:absolute;z-index:3;inset:0;border-radius:inherit;box-shadow:inset 0 1px #fff5,inset -1px 0 #fff3,inset 0 -2px 2px #0007;
+ background:linear-gradient(90deg,#0007,#fff3 2.5%,#0000 5%,#0006 7.5%,#ffffff26 9%,#0000 13%),linear-gradient(118deg,#ffffff2e,#0000 42%,#0004)}
+.cover b{position:relative;font:600 calc(var(--u)*15*var(--k))/1.14 var(--ff);text-shadow:0 1px 1px var(--deb)}
+.cover svg{position:relative;flex:1;min-height:0;width:72%;margin:calc(var(--u)*7) 0;filter:drop-shadow(0 1px .6px var(--deb))}
+.cover i{position:relative;font:normal calc(var(--u)*8.6)/1.25 Georgia,serif;letter-spacing:.03em}
+.cover img{position:absolute;z-index:2;inset:0;width:100%;height:100%;object-fit:cover}
+.book:has(.ribbon) .cover{padding-top:44px}
+.ribbon{position:absolute;z-index:4;top:-4px;right:13px;width:25px;height:42px;padding-top:12px;color:#fff;font:700 9.5px/1 "Segoe UI",sans-serif;text-align:center;
+ background:linear-gradient(90deg,#0004,#fff3 30%,#0000 60%,#0004),#a8231f;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+
+/* ---------- Detail ---------- */
+dialog{border:0;padding:0;background:none;color:var(--ink);width:min(560px,calc(100vw - 28px));max-width:none;max-height:none;overflow:visible}
+dialog::backdrop{background:none}
+.scrim{position:fixed;inset:0;background:#0d0704b8}
+.panel{position:absolute;inset:0;background:var(--bg);border-radius:12px;box-shadow:0 24px 70px #000a}
+.detail{position:relative;display:grid;grid-template-columns:172px 1fr;gap:34px;padding:30px 28px 30px 36px;align-items:center}
+.b3d{position:relative;z-index:2;width:var(--bw);height:var(--bh);transform-style:preserve-3d;will-change:transform}
+.b3d>*{position:absolute;outline:1px solid transparent}
+.b3d .cover{--u:calc(var(--bw)/120);transform:translateZ(calc(var(--d)/2))}
+.b3d .sp{left:calc(var(--d)/-2);transform:rotateY(-90deg)}
+.b3d .top{left:0;top:calc(var(--d)/-2);width:100%;height:var(--d);transform:rotateX(90deg);background:linear-gradient(var(--c) 0 3px,#0000 3px calc(100% - 3px),var(--c) calc(100% - 3px)),repeating-linear-gradient(#e9dfc8 0 1px,#c9bb9b 1px 2px)}
+.stand{position:relative;z-index:2;width:var(--bw);--bw:160px;--bh:240px}
+.floor{position:absolute;left:-4%;bottom:-10px;width:112%;height:20px;border-radius:50%;background:#0009;filter:blur(10px)}
+.info{min-width:0;max-height:70vh;overflow:auto;padding:4px}
+.info h2{font:600 23px/1.2 Georgia,serif;margin:0 0 4px;overflow-wrap:anywhere}
+.info p{margin:0 0 10px}.muted{color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{font:600 14px/1 "Segoe UI",sans-serif;padding:11px 15px;border-radius:7px;border:1px solid var(--line);background:none;color:inherit;text-decoration:none;cursor:pointer}
+.btn.main{background:#7a3f1d;border-color:#7a3f1d;color:#fff}
+@media(max-width:560px){#q{flex:1 1 100%;order:3}select{flex:1;order:4}.detail{grid-template-columns:112px 1fr;gap:20px;padding:24px 14px 24px 24px}.stand{--bw:104px;--bh:156px}}
+@media(prefers-reduced-motion:reduce){.book{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="90" y2="80"><stop stop-color="#f8e6ae"/><stop offset=".4" stop-color="#c99b45"/><stop offset=".6" stop-color="#f3dc9a"/><stop offset="1" stop-color="#a87a30"/></linearGradient>
+ <linearGradient id="clay"><stop stop-color="#6f6252"/><stop offset=".28" stop-color="#efe5d2"/><stop offset=".5" stop-color="#d5c7ae"/><stop offset="1" stop-color="#574a3b"/></linearGradient>
+ <radialGradient id="orb" cx=".35" cy=".28" r=".8"><stop stop-color="#fff3c9"/><stop offset=".25" stop-color="#d9ad58"/><stop offset=".7" stop-color="#7d5520"/><stop offset="1" stop-color="#38230a"/></radialGradient>
+</defs></svg>
+<main>
+<header>
+ <h1 id="judul"></h1><span id="count" aria-live="polite"></span>
+ <input id="q" type="search" placeholder="Cari judul atau penulis" aria-label="Cari buku">
+ <select id="status" aria-label="Filter status"><option value="">Semua status</option></select>
+</header>
+<p id="sum" hidden></p>
+<p id="note" hidden></p>
+<div class="case" id="case"><div id="shelves"></div><div class="base"></div></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><div class="scrim" id="scrim"></div><div class="panel" id="panel"></div>
+<div class="detail"><div class="stand"><div class="floor" id="floor"></div><div class="b3d" id="dc"></div></div><div class="info" id="info">
+ <h2 id="dt"></h2><p class="muted" id="da"></p><p id="ds"></p><p class="muted" id="du"></p><p id="dn"></p>
+ <div class="acts"><a class="btn main" id="dl" target="_blank" rel="noopener noreferrer">Buka buku</a><button class="btn" id="dx">Tutup</button></div>
+</div></div></dialog>
+
+<script>
+/* ====== YANG PERLU KAMU UBAH ====== */
+const JUDUL_RAK = "Rak Buku";
+// Google Sheets: File > Bagikan > Publikasikan ke web > pilih sheet > CSV, lalu tempel link-nya di sini.
+const SHEET_CSV_URL = "";
+/* ================================== */
+
+const CONTOH = `Judul,Penulis,Kategori,Status,Progres,Unggulan,Warna,Cover,Link,Catatan
+Meditations,Marcus Aurelius,Filsafat,Sedang dibaca,45,,#6b2d2a,,https://www.gutenberg.org/ebooks/2680,
+The Art of War,Sun Tzu,Filsafat,Sedang dibaca,70,,#1f2a2e,,https://www.gutenberg.org/ebooks/132,
+Frankenstein,Mary Shelley,Novel,Sedang dibaca,20,,#3f5a45,,https://www.gutenberg.org/ebooks/84,
+Pride and Prejudice,Jane Austen,Novel,Selesai,100,Ya,#c98b8b,,https://www.gutenberg.org/ebooks/1342,
+Moby Dick,Herman Melville,Novel,Belum dibaca,0,,#24465f,,https://www.gutenberg.org/ebooks/2701,
+Jane Eyre,Charlotte Brontë,Novel,Selesai,100,,#7a3b4b,,https://www.gutenberg.org/ebooks/1260,
+Wuthering Heights,Emily Brontë,Novel,Belum dibaca,0,,#4a4f3a,,https://www.gutenberg.org/ebooks/768,
+A Tale of Two Cities,Charles Dickens,Novel,Belum dibaca,0,,#a8482f,,https://www.gutenberg.org/ebooks/98,
+The Great Gatsby,F. Scott Fitzgerald,Novel,Selesai,100,Ya,#16324a,,https://www.gutenberg.org/ebooks/64317,
+Crime and Punishment,Fyodor Dostoyevsky,Novel,Belum dibaca,0,,#d6c7a1,,https://www.gutenberg.org/ebooks/2554,
+The Picture of Dorian Gray,Oscar Wilde,Novel,Selesai,100,,#2f5d50,,https://www.gutenberg.org/ebooks/174,
+Metamorphosis,Franz Kafka,Novel,Selesai,100,,#c79a3b,,https://www.gutenberg.org/ebooks/5200,
+The Adventures of Sherlock Holmes,Arthur Conan Doyle,Petualangan,Selesai,100,Ya,#8c2f25,,https://www.gutenberg.org/ebooks/1661,
+Treasure Island,Robert Louis Stevenson,Petualangan,Selesai,100,,#2c6170,,https://www.gutenberg.org/ebooks/120,
+The Count of Monte Cristo,Alexandre Dumas,Petualangan,Belum dibaca,0,,#33375c,,https://www.gutenberg.org/ebooks/1184,
+Alice's Adventures in Wonderland,Lewis Carroll,Petualangan,Selesai,100,,#d9b44a,,https://www.gutenberg.org/ebooks/11,
+The Time Machine,H. G. Wells,Petualangan,Selesai,100,,#5d6d3f,,https://www.gutenberg.org/ebooks/35,
+The War of the Worlds,H. G. Wells,Petualangan,Belum dibaca,0,,#b4532a,,https://www.gutenberg.org/ebooks/36,
+Dracula,Bram Stoker,Petualangan,Belum dibaca,0,,#26201f,,https://www.gutenberg.org/ebooks/345,
+The Republic,Plato,Filsafat,Belum dibaca,0,,#e3d8bd,,https://www.gutenberg.org/ebooks/1497,
+The Prince,Niccolò Machiavelli,Filsafat,Selesai,100,Ya,#b88a2e,,https://www.gutenberg.org/ebooks/1232,
+Beyond Good and Evil,Friedrich Nietzsche,Filsafat,Belum dibaca,0,,#40304f,,https://www.gutenberg.org/ebooks/4363,
+Walden,Henry David Thoreau,Filsafat,Selesai,100,,#4d6b4a,,https://www.gutenberg.org/ebooks/205,
+On the Origin of Species,Charles Darwin,Filsafat,Belum dibaca,0,,#2b4d4a,,https://www.gutenberg.org/ebooks/1228,`;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const vars = (e, o) => { for (const k in o) e.style.setProperty("--" + k, o[k]); return e; };
+const calm = matchMedia("(prefers-reduced-motion:reduce)");
+const EASE = "cubic-bezier(.3,.05,.12,1)";
+const FONTS = ['Georgia,serif', '"Palatino Linotype",Palatino,serif', '"Gill Sans MT","Gill Sans",sans-serif', '"Book Antiqua",Georgia,serif', 'Garamond,Georgia,serif'];
+const COLORS = ['#7a3b2e','#24465f','#2f5d50','#c79a3b','#40304f','#d6c7a1','#8c2f25','#1f2a2e'];
+const RAYS = Array.from({ length: 16 }, (_, i) => `<path d="M50 ${i % 2 ? 9 : 3}V20" transform="rotate(${i * 22.5} 50 40)"/>`).join("");
+const ART = [
+ `<circle cx="50" cy="40" r="13"/><circle cx="50" cy="40" r="17" fill="none"/>${RAYS}`,
+ '<circle cx="50" cy="40" r="35" fill="none"/><path d="M19 56L40 27L52 44L62 33L81 56Q68 72 50 72T19 56Z"/><circle cx="65" cy="20" r="5"/>',
+ '<g fill="none"><circle cx="50" cy="40" r="35"/><path d="M17 34Q28 24 39 34T61 34T83 34M16 44Q28 34 39 44T61 44T84 44M20 54Q29 45 39 54T61 54T80 54"/></g>',
+ '<path d="M50 3L57 33L87 40L57 47L50 77L43 47L13 40L43 33Z"/><circle cx="50" cy="40" r="27" fill="none"/>',
+ '<path d="M24 14H76V21H24ZM29 25H36V60H29ZM46 25H54V60H46ZM64 25H71V60H64ZM22 64H78V71H22Z"/>',
+ '<g fill="none"><path d="M50 74V22M50 62Q28 60 24 40Q46 42 50 62ZM50 62Q72 60 76 40Q54 42 50 62ZM50 42Q34 38 32 20Q48 24 50 42ZM50 42Q66 38 68 20Q52 24 50 42Z"/></g><circle cx="50" cy="13" r="5"/>'
+];
+const DECOR = [
+ '<svg class="decor" width="62" height="150" viewBox="0 0 62 150" aria-hidden="true"><g fill="none" stroke="#8d7446" stroke-width="1.5"><path d="M31 92Q28 50 13 20M31 92Q33 46 33 10M31 92Q37 56 51 28M31 92Q26 62 21 44"/></g><g fill="#cdb079" stroke="#94783f" stroke-width=".6"><ellipse cx="13" cy="20" rx="4" ry="12" transform="rotate(-20 13 20)"/><ellipse cx="33" cy="14" rx="4.2" ry="13"/><ellipse cx="51" cy="29" rx="4" ry="12" transform="rotate(26 51 29)"/><ellipse cx="21" cy="45" rx="3" ry="9" transform="rotate(-12 21 45)"/></g><path d="M23 88Q31 91 39 88Q37 99 48 110Q59 128 43 150H19Q3 128 14 110Q25 99 23 88Z" fill="url(#clay)"/><ellipse cx="31" cy="88" rx="8" ry="2.4" fill="#2d2318"/></svg>',
+ '<svg class="decor" width="66" height="96" viewBox="0 0 66 96" aria-hidden="true"><path d="M20 96Q20 87 30 85V72H36V85Q46 87 46 96Z" fill="url(#gold)"/><circle cx="33" cy="42" r="29" fill="url(#orb)"/><g fill="none" stroke="#3a240a" stroke-width=".8" opacity=".65"><ellipse cx="33" cy="42" rx="12" ry="29"/><ellipse cx="33" cy="42" rx="23" ry="29"/><path d="M4 42H62M8 27Q33 34 58 27M8 57Q33 64 58 57"/></g><path d="M12 10A38 38 0 0 0 33 80" fill="none" stroke="url(#gold)" stroke-width="3"/></svg>'
+];
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
+const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
+
+const num = v => { const n = parseInt(String(v || "").replace(/[.,](?=\d{3}\b)/g, ""), 10); return n > 0 ? n : 0; };
+function day(v) { // 2026-12-27 atau 27/12/2026
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v || ""), y, mo, d;
+  if (m) [, y, mo, d] = m; else { m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(v || ""); if (!m) return null; [, d, mo, y] = m; }
+  const t = new Date(+y, mo - 1, +d); return t.getMonth() === mo - 1 ? t : null;
+}
+const tgl = t => t.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+function progress(b) {
+  const page = num(b.halaman), total = num(b["total halaman"]);
+  if (/^selesai/i.test(b.status)) return { page: total, total, p: 100 };
+  return { page, total, p: Math.max(0, Math.min(100, page && total ? Math.round(page / total * 100) : parseInt(b.progres) || 0)) };
+}
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", quoted = false;
+  text = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === '"') { if (text[i + 1] === '"') { cell += c; i++; } else quoted = false; } else cell += c; }
+    else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+  if (!head.includes("judul")) throw new Error("Kolom Judul tidak ditemukan");
+  return rows.map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()]))).filter(b => b.judul).map(b => {
+    const h = hash(b.judul), c = /^#[0-9a-f]{6}$/i.test(b.warna) ? b.warna : COLORS[h % COLORS.length];
+    const [r, g, bl] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+    const light = r * .299 + g * .587 + bl * .114 > 135;
+    return { ...b, h, light, look: { c, fg: light ? "#2e1c0f" : "#f3dfa9", foil: light ? "#4a2f18" : "#d8b160", deb: light ? "#fff6" : "#0009", ff: FONTS[h % FONTS.length] },
+      kategori: b.kategori || "Lainnya", status: b.status || "Belum dibaca",
+      ...progress(b), updated: day(b.update), done: day(b["tanggal selesai"]),
+      reading: /^sedang/i.test(b.status), front: /^(ya|yes|true|benar|1)$/i.test(b.unggulan) };
+  });
+}
+
+/* ---------- Bentuk buku ---------- */
+const pen = document.createElement("canvas").getContext("2d");
+function fit(b, w, h) { // judul selalu utuh: satu baris, atau dua baris kalau lebih besar
+  pen.font = "600 100px " + b.look.ff;
+  const len = s => pen.measureText(s).width / 100 * 1.04, room = h * .84 - 14, words = b.judul.split(/\s+/);
+  let best = { text: b.judul, fs: Math.min(15, w * .5, room / len(b.judul)) };
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(" "), z = words.slice(i).join(" ");
+    const fs = Math.min(15, w * .33, room / Math.max(len(a), len(z)));
+    if (fs > best.fs * 1.08) best = { text: a + "\n" + z, fs };
+  }
+  return best;
+}
+function spineFace(b, w, h, zoom = 1) {
+  const f = fit(b, w / zoom, h / zoom), s = vars(el("span", "sp" + (b.h % 5 < 2 ? " ribbed" : "")), { sw: w + "px", sh: h + "px", fs: f.fs * zoom + "px" });
+  s.append(el("b", "", f.text)); return s;
+}
+function cover(b) {
+  const longest = Math.max(...b.judul.split(/\s+/).map(w => w.length));
+  const c = vars(el("span", "cover"), { k: Math.min(1, 9 / longest, b.judul.length > 30 ? .84 : 1) });
+  const ink = b.light ? b.look.foil : "url(#gold)";
+  c.append(el("b", "", b.judul));
+  c.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 80" fill="${ink}" stroke="${ink}" stroke-width="1.8" aria-hidden="true">${ART[(b.h >>> 3) % ART.length]}</svg>`);
+  c.append(el("i", "", b.penulis));
+  const src = safeUrl(b.cover);
+  if (src) { const im = el("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.onerror = () => im.remove(); im.src = src; c.append(im); }
+  return c;
+}
+function build(b, form) { // elemen dibuat sekali lalu dipakai ulang, supaya bisa bergerak mulus
+  b.form = form; b.lean = 0;
+  if (form === "front") [b.w, b.ht] = [120, 180];
+  else if (form === "flat") [b.w, b.ht] = [150 + b.h % 24, 29 + (b.h >>> 3) % 6];
+  else [b.w, b.ht] = [31 + b.h % 12 + (b.judul.length > 20 ? 5 : 0), 158 + (b.h >>> 4) % 36];
+  const e = vars(el("button", "book " + form), { ...b.look, w: b.w + "px", h: b.ht + "px", u: "1px" });
+  e.setAttribute("aria-label", [b.judul, b.penulis, b.reading && b.p + "% dibaca"].filter(Boolean).join(", ")); e.title = b.judul;
+  e.append(form === "front" ? cover(b) : form === "flat" ? spineFace(b, b.ht, b.w) : spineFace(b, b.w, b.ht));
+  if (b.reading) e.append(el("span", "ribbon", b.p + "%"));
+  e.onclick = () => openBook(b); b.el = e;
+}
+
+/* ---------- Susun rak ---------- */
+let books = [], loaded = false;
+const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+function prepare() {
+  const cats = new Map();
+  books.forEach(b => { if (b.reading || b.front) build(b, "front"); else cats.set(b.kategori, [...(cats.get(b.kategori) || []), b]); });
+  cats.forEach(l => l.forEach((b, i) => build(b, l.length > 5 && i >= l.length - 3 ? "flat" : "spine")));
+}
+function render(animate) {
+  if (!loaded) return;
+  const move = animate && !calm.matches, root = $("shelves"), box = $("case");
+  root.querySelectorAll(".ghost").forEach(g => g.remove());
+  const origin = root.getBoundingClientRect(), oldH = box.offsetHeight, before = new Map();
+  if (move) books.forEach(b => { if (b.el.isConnected) before.set(b, { at: mid(b.el), rot: getComputedStyle(b.el).rotate, fade: getComputedStyle(b.el).opacity }); });
+
+  const q = $("q").value.trim().toLowerCase(), st = $("status").value;
+  const list = books.filter(b => (!st || b.status === st) && (b.judul + " " + b.penulis).toLowerCase().includes(q));
+  $("count").textContent = list.length === books.length ? `${books.length} buku` : `${list.length} dari ${books.length} buku`;
+  const groups = new Map(), add = (k, name, b) => { if (!groups.has(k)) groups.set(k, { name, all: [] }); groups.get(k).all.push(b); };
+  list.filter(b => b.reading).forEach(b => add("*", "Lagi dibaca", b));
+  list.filter(b => !b.reading).forEach(b => add("k:" + b.kategori, b.kategori, b));
+
+  books.forEach(b => b.el.getAnimations().forEach(a => a instanceof CSSTransition || a.cancel()));
+  root.replaceChildren();
+  const width = root.clientWidth - 28; let n = 0;
+  groups.forEach(({ name, all }) => {
+    let shelf, used = Infinity;
+    const place = (e, w) => {
+      if (used + w > width) { finish(); const first = !shelf; shelf = el("div", "shelf"); if (first) shelf.append(el("span", "label", name)); root.append(shelf); used = 0; }
+      shelf.append(e); used += w;
+    };
+    const finish = () => { if (shelf && width - used > 100) shelf.insertAdjacentHTML("beforeend", DECOR[n++ % DECOR.length]); };
+    const spines = all.filter(b => b.form === "spine"), flats = all.filter(b => b.form === "flat");
+    spines.forEach((b, i) => {
+      const tilt = i > 1 && i === spines.length - 1, gap = tilt ? Math.ceil(b.ht * Math.sin(5 * Math.PI / 180)) : 0;
+      place(b.el, b.w + gap);
+      b.lean = tilt && used > b.w + gap ? -5 : 0;
+      b.el.style.rotate = b.lean + "deg"; b.el.style.marginLeft = (b.lean ? gap : 0) + "px";
+    });
+    if (flats.length) { const s = el("div", "stack"); s.append(...flats.map(b => b.el)); place(s, 194); }
+    all.filter(b => b.form === "front").forEach(b => place(b.el, 138));
+    finish();
+  });
+  if (!list.length) { const s = el("div", "shelf"); s.append(el("p", "empty", books.length ? "Tidak ada buku yang cocok." : "Belum ada buku di rak.")); root.append(s); }
+  if (!move) return;
+
+  const spots = new Map(list.map(b => [b, mid(b.el)]));
+  const now = root.getBoundingClientRect(), newH = box.offsetHeight;
+  let i = 0;
+  spots.forEach((to, b) => {
+    const from = before.get(b), delay = Math.min(i++ * 9, 160), end = { translate: "0 0", rotate: b.lean + "deg", opacity: 1 };
+    const start = from ? { translate: `${from.at[0] - to[0]}px ${from.at[1] - to[1]}px`, rotate: from.rot === "none" ? "0deg" : from.rot, opacity: from.fade }
+                       : { translate: "0 -22px", rotate: b.lean + "deg", opacity: 0 };
+    if (from && Math.hypot(from.at[0] - to[0], from.at[1] - to[1]) < 1 && from.fade === "1") return;
+    b.el.style.zIndex = 5;
+    b.el.animate([start, end], { duration: from ? 620 : 460, delay, easing: EASE, fill: "backwards" }).onfinish = () => { b.el.style.zIndex = ""; };
+  });
+  before.forEach((from, b) => {
+    if (spots.has(b)) return;
+    const g = b.el.cloneNode(true); g.classList.add("ghost"); g.inert = true;
+    Object.assign(g.style, { position: "absolute", margin: 0, zIndex: 4, left: from.at[0] - origin.left - b.w / 2 + "px", top: from.at[1] - origin.top - b.ht / 2 + "px" });
+    root.append(g);
+    g.animate([{ opacity: from.fade, translate: "0 0" }, { opacity: 0, translate: "0 -18px" }], { duration: 260, easing: "ease-out", fill: "forwards" }).onfinish = () => g.remove();
+  });
+  root.querySelectorAll(".decor").forEach(d => d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 120, fill: "backwards" }));
+  if (oldH !== newH) box.animate([{ height: oldH + "px", overflow: "clip" }, { height: newH + "px", overflow: "clip" }], newH < oldH ? { duration: 520, delay: 340, easing: "ease-in-out", fill: "backwards" } : { duration: 420, easing: EASE });
+}
+
+/* ---------- Buku keluar dari rak ---------- */
+const LENS = 1500;
+let active = null, flight = null, closing = false;
+const pose = (x, y, s, rx, rz, ry) => `translate(${x}px,${y}px) perspective(${LENS}px) scale3d(${s},${s},${s}) rotateX(${rx}deg) rotateZ(${rz}deg) rotateY(${ry}deg)`;
+const REST = pose(0, 0, 1, -7, 0, 24);
+function shelfPose(b) { // posisi 3D yang persis menimpa buku di rak
+  const d = $("dc"), r = d.parentElement.getBoundingClientRect(), [x, y] = mid(b.el);
+  const cx = r.left + d.offsetLeft + d.offsetWidth / 2, cy = r.top + d.offsetTop + d.offsetHeight / 2;
+  const size = (b.form === "flat" ? b.w : b.ht) / d.offsetHeight, near = b.form === "front" ? b.depth / 2 : d.offsetWidth / 2;
+  return pose(x - cx, y - cy, size * LENS / (LENS + size * near), 0, b.form === "flat" ? -90 : b.lean, b.form === "front" ? 0 : 90);
+}
+function openBook(b) {
+  if (active) return;
+  active = b; closing = false;
+  $("dt").textContent = b.judul; $("da").textContent = [b.penulis, b.kategori].filter(Boolean).join(" · ");
+  $("ds").textContent = b.reading ? `${b.status}, ${b.p}%` + (b.page && b.total ? ` (halaman ${b.page} dari ${b.total})` : "") : b.status;
+  const when = b.done && /^selesai/i.test(b.status) ? "Selesai " + tgl(b.done) : b.updated ? "Diperbarui " + tgl(b.updated) : "";
+  $("du").textContent = when; $("du").hidden = !when;
+  $("dn").textContent = b.catatan || ""; $("dn").hidden = !b.catatan;
+  const url = safeUrl(b.link); $("dl").hidden = !url; if (url) $("dl").href = url; else $("dl").removeAttribute("href");
+  $("dlg").showModal();
+  const d = $("dc"), H = d.offsetHeight, size = (b.form === "flat" ? b.w : b.ht) / H;
+  b.depth = b.form === "front" ? H * .13 : (b.form === "flat" ? b.ht : b.w) / size;
+  vars(d, { ...b.look, d: b.depth + "px" }).replaceChildren(spineFace(b, b.depth, H, 1 / size), el("span", "top"), cover(b));
+  d.style.transform = REST;
+  fly([shelfPose(b), REST], 720);
+  b.el.style.visibility = "hidden";
+}
+function fly(path, duration) {
+  const t = { duration: calm.matches ? 1 : duration, easing: EASE, fill: "both" }, out = closing;
+  const fade = (id, a, z) => $(id).animate(out ? [{ opacity: 1, offset: 0 }, { opacity: 0, offset: 1 - a }, { opacity: 0, offset: 1 }] : [{ opacity: 0, offset: 0 }, { opacity: 0, offset: a }, { opacity: 1, offset: z }, { opacity: 1, offset: 1 }], { ...t, easing: "linear" });
+  flight = [$("dc").animate(path.map(transform => ({ transform })), t), fade("scrim", 0, .5), fade("panel", .1, .55), fade("floor", .5, 1), fade("info", .35, .8)];
+  flight[0].onfinish = () => { if (closing) $("dlg").close(); };
+}
+function closeBook() {
+  if (!active || closing) return;
+  closing = true;
+  if (flight[0].playState === "running") { flight.forEach(a => a.reverse()); return; }
+  flight.forEach(a => a.cancel());
+  fly([REST, shelfPose(active)], 560);
+}
+$("dlg").addEventListener("cancel", e => { e.preventDefault(); closeBook(); });
+$("dlg").addEventListener("close", () => { if (!active) return; const e = active.el; e.style.visibility = ""; flight.forEach(a => a.cancel()); active = null; e.focus({ preventScroll: true, focusVisible: false }); });
+$("dx").onclick = $("scrim").onclick = closeBook;
+
+$("q").oninput = $("status").onchange = () => render(true);
+let lastW = 0;
+new ResizeObserver(() => { const w = $("shelves").clientWidth; if (w !== lastW) { lastW = w; render(false); } }).observe($("shelves"));
+
+(async () => {
+  $("judul").textContent = document.title = JUDUL_RAK;
+  let note = "";
+  if (SHEET_CSV_URL) {
+    try { const r = await fetch(SHEET_CSV_URL); if (!r.ok) throw new Error("HTTP " + r.status); books = parseCSV(await r.text()); }
+    catch (e) { console.error(e); note = "Daftar buku gagal dimuat. Cek link CSV Google Sheets dan nama kolomnya."; }
+  } else { books = parseCSV(CONTOH); note = "Ini masih data contoh."; }
+  $("note").textContent = note; $("note").hidden = !note;
+  [...new Set(books.map(b => b.status))].forEach(s => $("status").add(new Option(s, s)));
+  const year = new Date().getFullYear(), done = books.filter(b => /^selesai/i.test(b.status));
+  const last = books.flatMap(b => [b.updated, b.done]).filter(Boolean).sort((a, b) => b - a)[0];
+  const parts = [[books.filter(b => b.reading).length, " lagi dibaca"], [done.filter(b => b.done && b.done.getFullYear() === year).length, " selesai tahun " + year], [done.length, " total selesai"]];
+  parts.forEach(([n, t], i) => $("sum").append(i ? ", " : "", el("b", "", String(n)), t));
+  if (last) $("sum").append(". Update terakhir " + tgl(last) + ".");
+  $("sum").hidden = !books.length;
+  prepare(); loaded = true; render(true);
+})();
+</script>
+</body>
+</html>
