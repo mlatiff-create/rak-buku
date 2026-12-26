@@ -88,6 +88,8 @@ input[type=search],select,.add{background:var(--field);border:1px solid var(--li
 /* ---------- Kartu detail ---------- */
 dialog{border:0;padding:0;background:none;color:var(--ink);width:min(580px,calc(100vw - 28px));max-width:none;max-height:none;overflow:visible}
 dialog::backdrop{background:none}
+footer{margin-top:34px;color:var(--muted);font-size:15px}footer button{border:0;background:none;padding:4px 2px;text-decoration:underline;cursor:pointer}
+.mini{width:min(430px,calc(100vw - 28px));background:var(--bg);border-radius:14px;padding:22px 24px;box-shadow:0 24px 70px #000a}.mini::backdrop{background:#0b0603c9}.mini h2{font:600 25px/1.2 var(--read);margin:0 0 6px}.mini p{margin:0 0 12px}.mini textarea{width:100%;font:14px/1.4 ui-monospace,monospace;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:9px;resize:vertical}
 .scrim{position:fixed;inset:0;background:#0b0603c9;will-change:opacity}
 .panelbg{position:absolute;inset:0;background:var(--bg);border-radius:14px;box-shadow:0 24px 70px #000a;will-change:opacity}
 .detail{position:relative;display:grid;grid-template-columns:minmax(172px,auto) 1fr;gap:34px;padding:30px 28px 30px 36px;align-items:center}
@@ -143,7 +145,9 @@ dialog::backdrop{background:none}
 <p id="sum" hidden></p>
 <p id="note" role="status" hidden></p>
 <div class="case" id="case"><div id="walls"></div><i class="side"></i><i class="side r"></i><i class="beam"></i><i class="beam low" id="low"></i><div id="shelves"></div></div>
+<footer><span id="ls"></span> <button id="lb"></button></footer>
 </main>
+<dialog class="mini" id="ld" aria-labelledby="lt"><form id="lf"><h2 id="lt">Sambungkan progres</h2><p>Di Google Sheets, buka menu <b>Rak Buku</b>, pilih <b>Sambungkan perangkat</b>, lalu tempel kodenya di sini.</p><textarea id="lk" rows="4" required aria-label="Kode sambung" spellcheck="false"></textarea><p class="err" id="le" role="alert" hidden></p><div class="acts"><button class="btn main" id="lg">Sambungkan</button><button class="btn" id="lx" type="button">Batal</button></div></form></dialog>
 <dialog id="dlg" aria-labelledby="dt"><div class="scrim" id="scrim"></div><div class="panelbg" id="panel"></div>
 <div class="detail"><div class="stand" id="stand"><div class="floor" id="floor"></div><div class="fly" id="fly"><div class="b3d" id="dc"></div></div></div><div class="info" id="info">
  <h2 id="dt"></h2><p class="muted" id="da"></p><div class="bar" id="db"><i></i></div><p id="ds"></p><p class="muted" id="du"></p><p id="dn"></p><p class="err" id="de" role="alert" hidden></p>
@@ -715,10 +719,10 @@ async function openReader() {
   try {
     const [src] = await Promise.all([source(b), within(Promise.all(['400 20px "EB Garamond"', '600 20px "EB Garamond"', 'italic 400 20px "EB Garamond"'].map(f => document.fonts.load(f))), 3000)]);
     if (active !== b || closing) return; const pos = store.get("pos:" + b.id) || {};
-    R = { b, src, marks: pos.marks || [], cover: coverTex(b), busy: true }; await layout(R, pos.key || [0, 0]); if (active !== b || closing) return;
+    R = { b, src, marks: pos.marks || [], time: pos.waktu || 0, cover: coverTex(b), busy: true }; await layout(R, pos.key || [0, 0]); if (active !== b || closing) return;
     for (let k = 0; k <= R.g.step; k++) tex(R, R.i + k);
   } catch (e) { console.error(e); if (active === b) { $("de").textContent = `Buku belum bisa dibuka. ${/HTTP|fetch/i.test(e.message) ? "Cek koneksi internet, lalu coba lagi." : e.message}`; $("de").hidden = false; $("dr").textContent = "Coba lagi"; $("dr").removeAttribute("aria-busy"); } return; }
-  reading = R; R.hand = hand(R); await Promise.all(flight.map(a => a.finished.catch(() => {})));
+  reading = R; R.was = R.i; R.hand = hand(R); await Promise.all(flight.map(a => a.finished.catch(() => {})));
   for (const id of ["panel", "info", "floor"]) { $(id).getAnimations().forEach(a => a.cancel()); $(id).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220 }); $(id).style.opacity = 0; }
   const out = [$("fly"), $("dc")]; flight.forEach(a => { if (out.includes(a.effect.target)) a.cancel(); }); const h = handPose(R, R.hand), o = { duration: calm.matches ? 1 : 560, easing: SPRING, fill: "both" };
   const go = [$("fly").animate([{ transform: REST.move }, { transform: h.move }], o), $("dc").animate([{ transform: REST.spin }, { transform: h.spin }], o)]; flight = [...go, ...flight.slice(2)];
@@ -748,15 +752,16 @@ function run(R) {
   const go = now => {
     const T = R.turn; if (!T || reading !== R) { R.raf = 0; return; } const dt = Math.min(.034, (now - was) / 1000); was = now;
     if (T.held) T.p += (T.want - T.p) * (1 - Math.exp(-dt * 26)); else { T.v += (62 * (T.goal - T.p) - 14.6 * T.v) * dt; T.p += T.v * dt; }
-    if (!T.held && Math.abs(T.goal - T.p) < .002 && Math.abs(T.v) < .03) { settle(R); R.raf = 0; paint(R); save(R); status(R); warm(R); return; }
+    if (!T.held && Math.abs(T.goal - T.p) < .002 && Math.abs(T.v) < .03) { settle(R); R.raf = 0; paint(R); save(R, R.i !== R.was); R.was = R.i; status(R); warm(R); return; }
     T.p = clamp(T.p); paint(R); R.raf = requestAnimationFrame(go);
   }; R.raf = requestAnimationFrame(go);
 }
-function turn(dir) { const R = reading; if (!R || !begin(R, dir)) return; if (calm.matches) { settle(R); paint(R); save(R); status(R); } else run(R); }
+function turn(dir) { const R = reading; if (!R || !begin(R, dir)) return; if (calm.matches) { settle(R); paint(R); save(R, true); status(R); } else run(R); }
 function warm(R) { const job = window.requestIdleCallback || (f => setTimeout(f, 60)), s = R.g.step, q = [R.i + s, R.i + s + 1, R.i - s, R.i - s + 1].filter(i => i >= 0 && i < R.pages.length && !R.tex.has(i)); const go = () => { if (reading !== R || R.turn || !q.length) return; tex(R, q.shift()); job(go); }; job(go); }
 const keyOf = R => R.pages[R.i]?.at || [0, 0];
-function pct(R) { if (R.done && R.i >= lastOf(R)) return 100; const [i, w] = keyOf(R); return R.src.kind === "pdf" ? Math.round((R.i + 1) / R.src.n * 100) : Math.round((R.src.cum[i] + Math.min(w * 5.5, R.src.paras[i].s.length)) / R.src.cum.at(-1) * 100); }
-const save = R => store.set("pos:" + R.b.id, { key: keyOf(R), pct: pct(R), marks: R.marks });
+function exact(R) { if (R.done && R.i >= lastOf(R)) return 100; const [i, w] = keyOf(R); return R.src.kind === "pdf" ? (R.i + 1) / R.src.n * 100 : Math.min(99.4, (R.src.cum[i] + Math.min(w * 5.5, R.src.paras[i].s.length)) / R.src.cum.at(-1) * 100); }
+const pct = R => Math.round(exact(R));
+const save = (R, moved) => { if (moved) { R.moves = (R.moves || 0) + 1; R.time = Date.now(); } if (!R.time) return; store.set("pos:" + R.b.id, { key: keyOf(R), pct: pct(R), marks: R.marks, waktu: R.time }); if (moved) push(R); };
 const marked = (R, i) => { const a = R.pages[i]?.at, z = R.pages[i + 1]?.at; return R.marks.some(m => (m[0] > a[0] || m[0] === a[0] && m[1] >= a[1]) && (!z || m[0] < z[0] || m[0] === z[0] && m[1] < z[1])); };
 const seen = R => R.g.spread ? [R.i, R.i + 1].filter(i => i < R.pages.length) : [R.i];
 function status(R) {
@@ -764,7 +769,7 @@ function status(R) {
   $("rp").textContent = `Halaman ${here[0] + 1}${R.done ? " dari " + n : ""} · ${pct(R)}%`; $("rr").max = n - 1; $("rr").value = R.i; $("rm").setAttribute("aria-pressed", here.some(i => marked(R, i)));
   $("rt").textContent = R.src.kind === "text" ? here.map(i => R.pages[i].lines.map(l => l.words.map(w => w[0] + (w[1] ? "" : " ")).join("")).join("")).join(" ") : `Halaman ${R.i + 1}`;
 }
-async function jump(R, key) { while (!R.done && R.pages.at(-1).at[0] <= key[0]) await new Promise(r => setTimeout(r, 30)); if (reading !== R) return; settle(R); R.i = snap(R, pageOf(R, key)); paint(R); save(R); status(R); warm(R); }
+async function jump(R, key) { while (!R.done && R.pages.at(-1).at[0] <= key[0]) await new Promise(r => setTimeout(r, 30)); if (reading !== R) return; settle(R); R.i = R.was = snap(R, pageOf(R, key)); paint(R); save(R, true); status(R); warm(R); }
 async function relayout() { const R = reading; if (!R || R.busy) return; const key = keyOf(R); settle(R); await layout(R, key); R.back = null; if (reading === R) { paint(R); status(R); warm(R); } }
 
 const bars = on => { clearTimeout(reading?.hide); $("reader").classList.toggle("quiet", on === undefined ? undefined : !on); if ($("reader").classList.contains("quiet")) $("pop").hidden = true; };
@@ -780,7 +785,7 @@ const bars = on => { clearTimeout(reading?.hide); $("reader").classList.toggle("
 $("reader").addEventListener("focusin", e => { if (e.target.matches(":focus-visible") && e.target.closest(".rbar")) bars(true); });
 $("dlg").addEventListener("keydown", e => { if (!reading || e.target.matches("input[type=search]")) return; const k = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key]; if (k && !e.target.matches("input[type=range]")) { e.preventDefault(); turn(k); } });
 $("rr").oninput = () => { const R = reading; clearTimeout(R.hide); $("rp").textContent = `Halaman ${+$("rr").value + 1}`; }; $("rr").onchange = () => { const R = reading; jump(R, R.pages[clamp(+$("rr").value, 0, R.pages.length - 1)].at); };
-$("rm").onclick = () => { const R = reading, on = seen(R).filter(i => marked(R, i)); if (on.length) { const a = R.pages[on[0]].at, z = R.pages[on.at(-1) + 1]?.at || [1e9, 0]; R.marks = R.marks.filter(m => m[0] < a[0] || m[0] === a[0] && m[1] < a[1] || m[0] > z[0] || m[0] === z[0] && m[1] >= z[1]); } else R.marks.push([...R.pages[seen(R).at(-1)].at]); seen(R).forEach(i => R.tex.delete(i)); paint(R); save(R); status(R); };
+$("rm").onclick = () => { const R = reading, on = seen(R).filter(i => marked(R, i)); if (on.length) { const a = R.pages[on[0]].at, z = R.pages[on.at(-1) + 1]?.at || [1e9, 0]; R.marks = R.marks.filter(m => m[0] < a[0] || m[0] === a[0] && m[1] < a[1] || m[0] > z[0] || m[0] === z[0] && m[1] >= z[1]); } else R.marks.push([...R.pages[seen(R).at(-1)].at]); seen(R).forEach(i => R.tex.delete(i)); paint(R); save(R, true); status(R); };
 function pop(kind, fill) { const p = $("pop"); clearTimeout(reading.hide); if (!p.hidden && p.dataset.kind === kind) { p.hidden = true; return; } p.dataset.kind = kind; p.replaceChildren(); p.hidden = false; fill(p); }
 const rowBtn = (text, small, go) => { const r = el("button", "row", text); if (small) r.append(el("small", "", small)); r.onclick = () => { $("pop").hidden = true; go(); }; return r; };
 $("rc").onclick = () => pop("isi", p => { const R = reading, now = keyOf(R)[0]; let cur;
@@ -798,6 +803,56 @@ $("ra").onclick = () => pop("huruf", p => {
   Object.entries(THEMES).forEach(([k, [bg, ink, name]], i) => { const b = el("button", "", name); b.style.cssText = `background:${bg};color:${ink}`; b.onclick = () => { prefs.theme = k; mark(colors, i); keep(); }; colors.append(b); });
   mark(sizes, prefs.size); mark(colors, Object.keys(THEMES).indexOf(prefs.theme)); if (reading.src.kind !== "pdf") p.append(sizes); p.append(colors); });
 
+/* ---------- Progres ke Google Sheets (hanya di perangkat yang disambungkan) ---------- */
+let linkTimer, stale = false;
+const linked = () => store.get("sambung"), jam = () => new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+async function call(body) {
+  const l = linked(); if (!l) throw new Error("belum tersambung"); const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
+  try { const j = await (await fetch(l.url, { method: "POST", body: JSON.stringify({ ...body, kunci: l.kunci }), signal: c.signal })).json(); if (!j.ok) throw Object.assign(new Error(j.sebab), { sebab: j.sebab }); return j; } finally { clearTimeout(t); }
+}
+function linkState(text) { const on = !!linked(); $("lb").textContent = on ? "Putuskan" : "Sambungkan progres"; $("ls").textContent = text || (on ? "Progres di perangkat ini terkirim ke Google Sheets." : "Pemilik rak:"); }
+function patch(b, r) { Object.assign(b, { status: r.status, reading: /^sedang/i.test(r.status) }); if (r.halaman !== undefined) Object.assign(b, { halaman: r.halaman, "total halaman": r.total, updated: new Date(new Date().toDateString()) }); if (/^selesai/i.test(r.status) && !b.done) b.done = b.updated; Object.assign(b, progress(b)); }
+function refresh() { if (active) { stale = true; return; } stale = false; summary(); rebuild(); }
+function push(R) { // R.moves: jumlah halaman yang dibalik, supaya sekadar mengintip tidak mengubah status
+  if (!linked() || !R.moves || !R.b.reading && R.moves < 3) return;
+  const q = store.get("antre") || {}; q[R.b.id] = { aksi: "simpan", id: R.b.id, judul: R.b.judul, persen: exact(R), waktu: Date.now(), key: keyOf(R), marks: R.marks }; store.set("antre", q);
+  clearTimeout(linkTimer); linkTimer = setTimeout(flush, 5000);
+}
+let sending = false;
+async function flush() {
+  if (sending || !linked()) return; sending = true; clearTimeout(linkTimer);
+  try {
+    for (const [id, p] of Object.entries(store.get("antre") || {})) {
+      const r = await call(p), q = store.get("antre") || {}; if (q[id]?.waktu === p.waktu) { delete q[id]; store.set("antre", q); }
+      const b = books.find(b => b.id === id); if (r.ada && b) { patch(b, r); const s = store.get("kirim") || {}; s[id] = { ...r, t: Date.now() }; store.set("kirim", s); refresh(); }
+      linkState(r.ada === false ? `${p.judul} tidak ada di Sheet, jadi progresnya hanya di perangkat yang tersambung.` : `Progres terkirim pukul ${jam()}.`);
+    }
+  } catch (e) {
+    if (e.sebab === "kode") { store.set("sambung", null); linkState("Kode sambung sudah diganti. Sambungkan lagi dengan kode baru."); }
+    else { console.warn("Progres belum terkirim:", e.message); linkState("Progres belum terkirim. Akan dicoba lagi."); clearTimeout(linkTimer); linkTimer = setTimeout(flush, 60000); }
+  } finally { sending = false; }
+}
+async function pull() { // posisi terbaru dari perangkat lain
+  if (!linked()) return; const j = await call({ aksi: "ambil" });
+  for (const [id, p] of Object.entries(j.posisi)) if (p.waktu > (store.get("pos:" + id)?.waktu || 0)) store.set("pos:" + id, p);
+}
+const recent = () => { const s = store.get("kirim") || {}; books.forEach(b => { const r = s[b.id]; if (r && Date.now() - r.t < 9e5) patch(b, r); }); }; // CSV Google telat beberapa menit
+addEventListener("online", flush);
+document.addEventListener("visibilitychange", () => { const l = linked(), q = Object.values(store.get("antre") || {}); if (document.visibilityState === "hidden" && l) q.forEach(p => navigator.sendBeacon(l.url, JSON.stringify({ ...p, kunci: l.kunci }))); else flush(); });
+$("dlg").addEventListener("close", () => { flush(); if (stale) setTimeout(refresh); });
+$("lb").onclick = () => { if (linked()) { store.set("sambung", null); store.set("antre", {}); linkState("Progres tidak lagi dikirim dari perangkat ini."); } else { $("lk").value = ""; $("le").hidden = true; $("ld").showModal(); } };
+$("lx").onclick = () => $("ld").close();
+$("lf").onsubmit = async e => {
+  e.preventDefault(); const say = s => { $("le").textContent = s; $("le").hidden = !s; }; let l;
+  try { const [url, kunci] = atob($("lk").value.trim().replace(/-/g, "+").replace(/_/g, "/")).split("|"); if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url) && /^\w{32,}$/.test(kunci)) l = { url, kunci }; } catch {}
+  if (!l) return say("Kode belum benar. Salin seluruh isi kotak dari menu Rak Buku di Google Sheets.");
+  $("lg").disabled = true; say(""); store.set("sambung", l);
+  try { await pull(); $("ld").close(); linkState("Tersambung. Progres di perangkat ini akan terkirim otomatis."); }
+  catch (e) { store.set("sambung", null); say(e.sebab === "kode" ? "Kode ini sudah tidak berlaku. Ambil kode terbaru dari Google Sheets." : "Google Sheets belum bisa dihubungi. Pastikan akses aplikasi web diatur ke Siapa saja."); }
+  $("lg").disabled = false;
+};
+linkState();
+
 /* ---------- Mulai ---------- */
 $("q").oninput = $("status").onchange = () => render(true);
 let lastW = 0, wait;
@@ -813,7 +868,8 @@ function summary() {
   $("judul").textContent = document.title = JUDUL_RAK; $("note").textContent = "Memuat daftar buku..."; $("note").hidden = false; walls(2, false); $("shelves").style.minHeight = 2 * SH + "px";
   const own = files("readonly", s => s.getAll()).catch(() => []), fresh = grab(SHEET_CSV_URL).then(r => r.text()); fresh.catch(() => {});
   const ready = Promise.all([textures(), within(Promise.all(Object.values(FONTS).map(f => document.fonts.load(face(f, 20)).catch(() => {}))), 3000)]);
-  const show = async csv => { const next = parseCSV(csv); books = next; (await own).forEach(attach); await Promise.all([ready, within(Promise.all(books.map(loadArt)), 3000)]); prepare(); loaded = true; $("shelves").style.minHeight = ""; summary(); $("note").hidden = true; };
+  const show = async csv => { const next = parseCSV(csv); books = next; recent(); (await own).forEach(attach); await Promise.all([ready, within(Promise.all(books.map(loadArt)), 3000)]); prepare(); loaded = true; $("shelves").style.minHeight = ""; summary(); $("note").hidden = true; };
+  pull().catch(e => console.warn("Posisi belum diambil:", e.message)).then(flush);
   // Tampilkan daftar terakhir dulu, lalu perbarui kalau Sheet berubah.
   const old = store.get("csv"); let shown = false; if (old) try { await show(old); render(true); shown = true; } catch (e) { console.error(e); }
   try {
