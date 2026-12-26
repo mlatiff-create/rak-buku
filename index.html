@@ -131,7 +131,7 @@ dialog::backdrop{background:none}
 /* ====== YANG PERLU KAMU UBAH ====== */
 const JUDUL_RAK = "Rak Buku";
 // Google Sheets: File > Bagikan > Publikasikan ke web > pilih sheet > CSV, lalu tempel link-nya di sini.
-const SHEET_CSV_URL = "";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSHouhSsL3wM_6km_-GeenIecIYzyvJTT4vVsnqGBricZCMs8cUxuRBEyAaGIjJc1oa5Fmk8FL1juvu/pub?gid=0&single=true&output=csv";
 /* ================================== */
 
 const CONTOH = `Judul,Penulis,Kategori,Status,Progres,Unggulan,Warna,Cover,Link,Catatan
@@ -380,6 +380,7 @@ new ResizeObserver(() => { const w = $("shelves").clientWidth; if (w !== lastW) 
   $("judul").textContent = document.title = JUDUL_RAK;
   let note = "";
   if (SHEET_CSV_URL) {
+    $("note").textContent = "Memuat daftar buku..."; $("note").hidden = false;
     try { const r = await fetch(SHEET_CSV_URL); if (!r.ok) throw new Error("HTTP " + r.status); books = parseCSV(await r.text()); }
     catch (e) { console.error(e); note = "Daftar buku gagal dimuat. Cek link CSV Google Sheets dan nama kolomnya."; }
   } else { books = parseCSV(CONTOH); note = "Ini masih data contoh."; }
