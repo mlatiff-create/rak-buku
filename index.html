@@ -7,8 +7,8 @@
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#2b2622;--muted:#746b63;--line:#ddd6ce;--field:#faf8f5;
 --ease:cubic-bezier(.3,.05,.12,1);
---grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='260'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .11' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .025 0 0 0 0 .01 2.1 0 0 0 -.72'/%3E%3C/filter%3E%3Crect width='900' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
---cloth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75 .5' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23c)' opacity='.42'/%3E%3C/svg%3E")}
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1100' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0022 .085' numOctaves='5' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .03 0 0 0 0 .012 0 0 0 0 .005 1.9 0 0 0 -.72'/%3E%3C/filter%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .3' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .52 0 0 0 0 .3 0 1.5 0 0 -.66'/%3E%3C/filter%3E%3Crect width='1100' height='240' filter='url(%23l)' opacity='.17'/%3E%3Crect width='1100' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+--cloth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75 .5' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23c)' opacity='.27'/%3E%3C/svg%3E")}
 @media (prefers-color-scheme:dark){:root{--bg:#191919;--ink:#ece7e1;--muted:#a59c93;--line:#3b3632;--field:#242220}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -24,28 +24,30 @@ input,select{font:inherit;color:inherit;background:var(--field);border:1px solid
 #sum{margin:-4px 0 14px;color:var(--muted)}#sum b{color:var(--ink);font-weight:600}
 
 /* ---------- Rak ---------- */
-.case{padding:17px 17px 0;border-radius:5px;
- background:linear-gradient(90deg,#ffe2b826,#0000 9px,#0005 16px,#0000 17px calc(100% - 17px),#0006 calc(100% - 16px),#0000 calc(100% - 9px),#0005),linear-gradient(#ffe2b83d,#0000 5px),var(--grain),#734a2d;
- box-shadow:0 26px 40px -22px #000a,0 5px 10px -4px #0006,inset 0 0 0 1px #2b170b}
+.case{padding:13px 11px 0;border-radius:4px;
+ background:linear-gradient(90deg,#ffd9a81f,#0000 3px,#0000 9px,#0009 11px,#0000 11px calc(100% - 11px),#0009 calc(100% - 11px),#0000 calc(100% - 9px),#0006),linear-gradient(#ffdcae38,#0000 3px,#0000 9px,#0006 13px,#0000 13px),var(--grain),#5a3b28;
+ box-shadow:0 30px 44px -24px #000b,0 6px 14px -5px #0007,inset 0 0 0 1px #1c0f08}
 #shelves{position:relative}
-.shelf{position:relative;height:238px;display:flex;align-items:flex-end;padding:0 14px 23px;
+.shelf{position:relative;height:226px;display:flex;align-items:flex-end;padding:0 16px 18px;
  background:
-  linear-gradient(#0000 calc(100% - 37px),#150a05cc calc(100% - 37px),#2a160bb0 calc(100% - 29px),#ffdca514 calc(100% - 16px)),
-  linear-gradient(90deg,#000c,#0000 26px calc(100% - 26px),#000c),
-  linear-gradient(#000d,#0007 7px,#0000 26px),
-  radial-gradient(ellipse 58% 105% at 50% 0,#ffc67852,#ffb55a1a 55%,#0000 80%),
-  linear-gradient(#0000 45%,#0007 92%),
-  repeating-linear-gradient(90deg,#0007 0 1px,#ffe0b011 1px 2px,#0000 2px 131px),
-  var(--grain),#52331f}
-.shelf::after{content:"";position:absolute;inset:auto -4px 0;height:16px;border-radius:1px;
- background:linear-gradient(#ffe3b866,#ffe3b81a 2px,#0000 45%,#0007),var(--grain),#835636;box-shadow:0 9px 13px -2px #000b,0 2px 2px #0008}
-.label{position:absolute;z-index:3;left:16px;bottom:1px;max-width:75%;height:15px;padding:0 13px;border-radius:2px;color:#352107;
- font:700 10.5px/15px Georgia,serif;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px #ffeebb80;
- background:radial-gradient(circle at 6px 50%,#4e340e 1.4px,#0000 2px),radial-gradient(circle at calc(100% - 6px) 50%,#4e340e 1.4px,#0000 2px),linear-gradient(100deg,#a67c35,#e9cb82 35%,#c49a4c 60%,#dcb968 80%,#94692a);
- box-shadow:0 1px 2px #000b,inset 0 1px #fff2c480,inset 0 -1px #5c3f1380}
-.decor{margin-left:auto;margin-right:10px;flex:none;pointer-events:none;filter:drop-shadow(5px 2px 4px #0009)}
+  linear-gradient(#0000 calc(100% - 27px),#0a0402d9 calc(100% - 27px),#1c0f08a6 calc(100% - 20px),#0000 calc(100% - 10px)),
+  linear-gradient(90deg,#000b,#0000 34px calc(100% - 34px),#000b),
+  linear-gradient(#000d,#0008 9px,#0000 44px),
+  radial-gradient(ellipse 70% 90% at 42% 18%,#ffbe7a24,#0000 75%),
+  linear-gradient(#0000 50%,#0006),
+  var(--grain),#3b261a;
+ background-position:0 0,0 0,0 0,0 0,0 0,var(--gx,0) var(--gy,0),0 0}
+.shelf:nth-child(3n+2){--gx:-370px;--gy:-90px}
+.shelf:nth-child(3n){--gx:-710px;--gy:-150px}
+.shelf::after{content:"";position:absolute;inset:auto 0 0;height:10px;
+ background:linear-gradient(#ffdcae4d,#ffdcae14 1.5px,#0000 50%,#0008),var(--grain) var(--gy,0) 0,#64432e;box-shadow:0 8px 14px 1px #000c,0 1px 2px #000a}
+.label{position:absolute;z-index:3;left:12px;bottom:-4px;max-width:75%;height:18px;padding:0 15px;color:#33271b;
+ font:700 9.5px/18px Georgia,serif;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ background:linear-gradient(90deg,#cbb27fd9 7px,#0000 7px calc(100% - 7px),#cbb27fd9 calc(100% - 7px)),linear-gradient(#fff6,#0000 40%,#0000001a),#efe5cd;box-shadow:0 1px 3px #000b;border-radius:1px}
+.label em{font-style:normal;font-weight:400;letter-spacing:.04em;color:#4a3a2a}
+.decor{margin-left:auto;margin-right:14px;margin-bottom:1px;flex:none;pointer-events:none;overflow:visible}
 .empty{color:#eadfc4;margin:auto;padding-bottom:30px;text-align:center}
-.base{height:20px;background:linear-gradient(#000a,#0000 9px)}
+.base{height:12px;background:linear-gradient(#000b,#0000 8px)}
 
 /* ---------- Buku di rak ---------- */
 .book{appearance:none;border:0;padding:0;margin:0;background:none;flex:none;position:relative;display:block;cursor:pointer;
@@ -53,7 +55,9 @@ input,select{font:inherit;color:inherit;background:var(--field);border:1px solid
 .book::before{content:"";position:absolute;inset:3px 0 0;border-radius:3px;box-shadow:7px 1px 11px #000a,0 5px 5px -1px #000c}
 .spine{transform-origin:0 100%}
 .spine:hover,.spine:focus-visible{transform:translateY(-7px) scale(1.035);z-index:2}
-.front{margin:0 9px}
+.spine::after{content:"";position:absolute;z-index:-1;left:3px;right:3px;top:-2px;height:5px;border-radius:1px;background:repeating-linear-gradient(90deg,#efe6d0 0 1px,#cbbf9f 1px 2px)}
+.front{margin:0 12px 0 8px}
+.front::after{content:"";position:absolute;left:100%;top:2px;bottom:2px;width:5px;border-radius:0 1px 1px 0;background:linear-gradient(90deg,#0007,#0000 60%),repeating-linear-gradient(90deg,#f1e8d3 0 1px,#cdc1a3 1px 2px)}
 .front:hover,.front:focus-visible{transform:translateY(-6px) scale(1.03);z-index:2}
 .flat:hover,.flat:focus-visible{transform:translateX(9px);z-index:2}
 .stack{flex:none;width:176px;margin:0 9px;display:flex;flex-direction:column;align-items:center}
@@ -67,27 +71,30 @@ input,select{font:inherit;color:inherit;background:var(--field);border:1px solid
 .sp.ribbed::after{content:"";position:absolute;inset:0;
  --r:#fff5 0,#ffffff14 2px,#0007 5px,#0000 7px;
  background:linear-gradient(var(--r)) 0 11%/100% 7px no-repeat,linear-gradient(var(--r)) 0 89%/100% 7px no-repeat}
+.sp{flex-direction:column}
+.sp i{position:relative;z-index:1;flex:none;margin-bottom:13%;margin-bottom:calc(var(--sh)*.115);writing-mode:vertical-rl;font:600 var(--as)/1 "Segoe UI",sans-serif;letter-spacing:.07em;text-transform:uppercase;opacity:.85}
+.sp:has(i) b{margin:auto 0;padding-top:calc(var(--sh)*.09)}
 .sp b{position:relative;z-index:1;writing-mode:vertical-rl;white-space:pre;text-align:center;font:600 var(--fs)/1.16 var(--ff);text-shadow:0 1px 1px var(--deb)}
 
-.cover{position:absolute;inset:0;overflow:hidden;border-radius:2px 4px 4px 2px;color:var(--fg);display:flex;flex-direction:column;align-items:center;text-align:center;
+.cover{position:absolute;inset:0;overflow:hidden;border-radius:2px 3px 3px 2px;color:var(--fg);display:flex;flex-direction:column;align-items:center;text-align:center;
  padding:calc(var(--u)*17) calc(var(--u)*13) calc(var(--u)*15) calc(var(--u)*19);background:var(--cloth),var(--c)}
 .cover::before{content:"";position:absolute;inset:calc(var(--u)*8) calc(var(--u)*7) calc(var(--u)*8) calc(var(--u)*13);border:1px solid var(--foil);outline:1px solid var(--foil);outline-offset:calc(var(--u)*-4);opacity:.6;border-radius:1px}
 .cover::after{content:"";position:absolute;z-index:3;inset:0;border-radius:inherit;box-shadow:inset 0 1px #fff5,inset -1px 0 #fff3,inset 0 -2px 2px #0007;
- background:linear-gradient(90deg,#0007,#fff3 2.5%,#0000 5%,#0006 7.5%,#ffffff26 9%,#0000 13%),linear-gradient(118deg,#ffffff2e,#0000 42%,#0004)}
+ background:linear-gradient(90deg,#0005,#ffffff24 2%,#0000 4.5%,#0005 6.5%,#ffffff1f 8%,#0000 12%),linear-gradient(118deg,#ffffff21,#0000 45%,#0003)}
 .cover b{position:relative;font:600 calc(var(--u)*15*var(--k))/1.14 var(--ff);text-shadow:0 1px 1px var(--deb)}
 .cover svg{position:relative;flex:1;min-height:0;width:72%;margin:calc(var(--u)*7) 0;filter:drop-shadow(0 1px .6px var(--deb))}
 .cover i{position:relative;font:normal calc(var(--u)*8.6)/1.25 Georgia,serif;letter-spacing:.03em}
-.cover img{position:absolute;z-index:2;inset:0;width:100%;height:100%;object-fit:cover}
+.cover img{position:absolute;z-index:2;inset:0;width:100%;height:100%;object-fit:fill;transition:opacity .35s}
 .book:has(.ribbon) .cover{padding-top:44px}
-.ribbon{position:absolute;z-index:4;top:-4px;right:13px;width:25px;height:42px;padding-top:12px;color:#fff;font:700 9.5px/1 "Segoe UI",sans-serif;text-align:center;
- background:linear-gradient(90deg,#0004,#fff3 30%,#0000 60%,#0004),#a8231f;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.ribbon{position:absolute;z-index:4;top:-3px;right:9px;width:23px;height:40px;padding-top:12px;color:#fff;font:700 9px/1 "Segoe UI",sans-serif;text-align:center;
+ background:linear-gradient(90deg,#0004,#ffffff2b 30%,#0000 60%,#0004),#a51e1c;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)}
 
 /* ---------- Detail ---------- */
 dialog{border:0;padding:0;background:none;color:var(--ink);width:min(560px,calc(100vw - 28px));max-width:none;max-height:none;overflow:visible}
 dialog::backdrop{background:none}
 .scrim{position:fixed;inset:0;background:#0d0704b8}
 .panel{position:absolute;inset:0;background:var(--bg);border-radius:12px;box-shadow:0 24px 70px #000a}
-.detail{position:relative;display:grid;grid-template-columns:172px 1fr;gap:34px;padding:30px 28px 30px 36px;align-items:center}
+.detail{position:relative;display:grid;grid-template-columns:minmax(172px,auto) 1fr;gap:34px;padding:30px 28px 30px 36px;align-items:center}
 .b3d{position:relative;z-index:2;width:var(--bw);height:var(--bh);transform-style:preserve-3d;will-change:transform}
 .b3d>*{position:absolute;outline:1px solid transparent}
 .b3d .cover{--u:calc(var(--bw)/120);transform:translateZ(calc(var(--d)/2))}
@@ -101,15 +108,19 @@ dialog::backdrop{background:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .btn{font:600 14px/1 "Segoe UI",sans-serif;padding:11px 15px;border-radius:7px;border:1px solid var(--line);background:none;color:inherit;text-decoration:none;cursor:pointer}
 .btn.main{background:#7a3f1d;border-color:#7a3f1d;color:#fff}
-@media(max-width:560px){#q{flex:1 1 100%;order:3}select{flex:1;order:4}.detail{grid-template-columns:112px 1fr;gap:20px;padding:24px 14px 24px 24px}.stand{--bw:104px;--bh:156px}}
+@media(max-width:560px){#q{flex:1 1 100%;order:3}select{flex:1;order:4}.detail{grid-template-columns:minmax(112px,auto) 1fr;gap:20px;padding:24px 14px 24px 24px}.stand{--bw:104px;--bh:156px}}
 @media(prefers-reduced-motion:reduce){.book{transition:none}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="90" y2="80"><stop stop-color="#f8e6ae"/><stop offset=".4" stop-color="#c99b45"/><stop offset=".6" stop-color="#f3dc9a"/><stop offset="1" stop-color="#a87a30"/></linearGradient>
- <linearGradient id="clay"><stop stop-color="#6f6252"/><stop offset=".28" stop-color="#efe5d2"/><stop offset=".5" stop-color="#d5c7ae"/><stop offset="1" stop-color="#574a3b"/></linearGradient>
- <radialGradient id="orb" cx=".35" cy=".28" r=".8"><stop stop-color="#fff3c9"/><stop offset=".25" stop-color="#d9ad58"/><stop offset=".7" stop-color="#7d5520"/><stop offset="1" stop-color="#38230a"/></radialGradient>
+ <linearGradient id="clay"><stop stop-color="#7d7264"/><stop offset=".2" stop-color="#cfc4b2"/><stop offset=".42" stop-color="#ebe3d5"/><stop offset=".68" stop-color="#c5b9a6"/><stop offset="1" stop-color="#5e5347"/></linearGradient>
+ <linearGradient id="dusk" x2="0" y2="1"><stop offset=".45" stop-color="#1a0f08" stop-opacity="0"/><stop offset="1" stop-color="#1a0f08" stop-opacity=".55"/></linearGradient>
+ <radialGradient id="orb" cx=".36" cy=".27" r=".8"><stop stop-color="#fffbe6"/><stop offset=".1" stop-color="#f3dfa0"/><stop offset=".38" stop-color="#c3a052"/><stop offset=".72" stop-color="#7c5d25"/><stop offset=".93" stop-color="#3f2b0f"/><stop offset="1" stop-color="#7a6033"/></radialGradient>
+ <linearGradient id="oat" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e3c894"/><stop offset="1" stop-color="#8f6f3e"/></linearGradient>
+ <filter id="speck" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .12 9 0 0 0 -5.75"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+ <filter id="soft" x="-.5" y="-1" width="2" height="3"><feGaussianBlur stdDeviation="3"/></filter>
 </defs></svg>
 <main>
 <header>
@@ -175,10 +186,17 @@ const ART = [
  '<path d="M24 14H76V21H24ZM29 25H36V60H29ZM46 25H54V60H46ZM64 25H71V60H64ZM22 64H78V71H22Z"/>',
  '<g fill="none"><path d="M50 74V22M50 62Q28 60 24 40Q46 42 50 62ZM50 62Q72 60 76 40Q54 42 50 62ZM50 42Q34 38 32 20Q48 24 50 42ZM50 42Q66 38 68 20Q52 24 50 42Z"/></g><circle cx="50" cy="13" r="5"/>'
 ];
-const DECOR = [
- '<svg class="decor" width="62" height="150" viewBox="0 0 62 150" aria-hidden="true"><g fill="none" stroke="#8d7446" stroke-width="1.5"><path d="M31 92Q28 50 13 20M31 92Q33 46 33 10M31 92Q37 56 51 28M31 92Q26 62 21 44"/></g><g fill="#cdb079" stroke="#94783f" stroke-width=".6"><ellipse cx="13" cy="20" rx="4" ry="12" transform="rotate(-20 13 20)"/><ellipse cx="33" cy="14" rx="4.2" ry="13"/><ellipse cx="51" cy="29" rx="4" ry="12" transform="rotate(26 51 29)"/><ellipse cx="21" cy="45" rx="3" ry="9" transform="rotate(-12 21 45)"/></g><path d="M23 88Q31 91 39 88Q37 99 48 110Q59 128 43 150H19Q3 128 14 110Q25 99 23 88Z" fill="url(#clay)"/><ellipse cx="31" cy="88" rx="8" ry="2.4" fill="#2d2318"/></svg>',
- '<svg class="decor" width="66" height="96" viewBox="0 0 66 96" aria-hidden="true"><path d="M20 96Q20 87 30 85V72H36V85Q46 87 46 96Z" fill="url(#gold)"/><circle cx="33" cy="42" r="29" fill="url(#orb)"/><g fill="none" stroke="#3a240a" stroke-width=".8" opacity=".65"><ellipse cx="33" cy="42" rx="12" ry="29"/><ellipse cx="33" cy="42" rx="23" ry="29"/><path d="M4 42H62M8 27Q33 34 58 27M8 57Q33 64 58 57"/></g><path d="M12 10A38 38 0 0 0 33 80" fill="none" stroke="url(#gold)" stroke-width="3"/></svg>'
-];
+const stems = [["M42 70Q38 40 22 12", 42, 70, 38, 40, 22, 12], ["M42 70Q43 36 38 2", 42, 70, 43, 36, 38, 2], ["M42 70Q46 38 58 8", 42, 70, 46, 38, 58, 8], ["M42 70Q50 46 70 26", 42, 70, 50, 46, 70, 26], ["M42 70Q36 50 12 36", 42, 70, 36, 50, 12, 36]];
+const OATS = stems.map(([d, ax, ay, bx, by, cx, cy]) => `<path d="${d}" fill="none" stroke="#9c7f4e" stroke-width="1"/>` + Array.from({ length: 11 }, (_, i) => {
+  const t = .5 + i * .05, u = 1 - t, x = u * u * ax + 2 * u * t * bx + t * t * cx, y = u * u * ay + 2 * u * t * by + t * t * cy;
+  const a = Math.atan2(2 * u * (by - ay) + 2 * t * (cy - by), 2 * u * (bx - ax) + 2 * t * (cx - bx)) * 180 / Math.PI + (i === 10 ? 0 : i % 2 ? 34 : -34);
+  return `<ellipse cx="4.4" rx="4.6" ry="1.75" fill="url(#oat)" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)})"/>`;
+}).join("")).join("");
+const POT = "M33 64Q34 62 42 62T51 64L51 78Q53 88 66 98Q80 110 78 127Q75 149 60 157Q42 161 24 157Q9 149 6 127Q4 110 18 98Q31 88 33 78Z";
+const VASE = x => `<g transform="translate(${x} 0)"><ellipse cx="46" cy="157" rx="40" ry="5" fill="#000" opacity=".75" filter="url(#soft)"/>${OATS}<path d="${POT}" fill="url(#clay)"/><path d="${POT}" fill="#fff" filter="url(#speck)" opacity=".75"/><path d="${POT}" fill="url(#dusk)"/><ellipse cx="42" cy="64" rx="9" ry="2.3" fill="#231810"/><path d="M33 64A9 2.3 0 0 0 51 64" fill="none" stroke="#f4ecdd" stroke-width=".9"/></g>`;
+const ORB = '<ellipse cx="33" cy="157" rx="36" ry="5" fill="#000" opacity=".75" filter="url(#soft)"/><path d="M6 137L10 133H56L60 137V158H6Z" fill="#17120f"/><path d="M6 137L10 133H56L60 137Z" fill="#4a4039"/><path d="M6 137.4H60" stroke="#6b5d52" stroke-width=".7"/><ellipse cx="33" cy="135" rx="14" ry="2" fill="#000" opacity=".7"/><circle cx="33" cy="110" r="25" fill="url(#orb)"/><path d="M13 121A25 25 0 0 0 53 121Q33 131 13 121Z" fill="#2a1a0a" opacity=".4"/><ellipse cx="25" cy="98" rx="7" ry="4.5" fill="#fff" opacity=".35" transform="rotate(-32 25 98)" filter="url(#soft)"/>';
+const decor = (w, body) => ({ w, html: `<svg class="decor" width="${w}" height="160" viewBox="0 0 ${w} 160" aria-hidden="true">${body}</svg>` });
+const DECOR = [decor(156, ORB + VASE(70)), decor(66, ORB), decor(84, VASE(0))];
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
 const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
 
@@ -193,6 +211,11 @@ function progress(b) {
   const page = num(b.halaman), total = num(b["total halaman"]);
   if (/^selesai/i.test(b.status)) return { page: total, total, p: 100 };
   return { page, total, p: Math.max(0, Math.min(100, page && total ? Math.round(page / total * 100) : parseInt(b.progres) || 0)) };
+}
+function art(b) { // kolom Cover, atau sampul Project Gutenberg dari kolom Link
+  const own = safeUrl(b.cover); if (own) return own;
+  const m = /^https:\/\/www\.gutenberg\.org\/ebooks\/(\d+)/.exec(b.link || "");
+  return m ? `https://www.gutenberg.org/cache/epub/${m[1]}/pg${m[1]}.cover.medium.jpg` : "";
 }
 function parseCSV(text) {
   const rows = []; let row = [], cell = "", quoted = false;
@@ -212,7 +235,7 @@ function parseCSV(text) {
     const h = hash(b.judul), c = /^#[0-9a-f]{6}$/i.test(b.warna) ? b.warna : COLORS[h % COLORS.length];
     const [r, g, bl] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
     const light = r * .299 + g * .587 + bl * .114 > 135;
-    return { ...b, h, light, look: { c, fg: light ? "#2e1c0f" : "#f3dfa9", foil: light ? "#4a2f18" : "#d8b160", deb: light ? "#fff6" : "#0009", ff: FONTS[h % FONTS.length] },
+    return { ...b, art: art(b), h, light, look: { c, fg: light ? "#2e1c0f" : "#f4e6c3", foil: light ? "#4a2f18" : "#d8b160", deb: light ? "#fff6" : "#0009", ff: FONTS[h % FONTS.length] },
       kategori: b.kategori || "Lainnya", status: b.status || "Belum dibaca",
       ...progress(b), updated: day(b.update), done: day(b["tanggal selesai"]),
       reading: /^sedang/i.test(b.status), front: /^(ya|yes|true|benar|1)$/i.test(b.unggulan) };
@@ -221,20 +244,22 @@ function parseCSV(text) {
 
 /* ---------- Bentuk buku ---------- */
 const pen = document.createElement("canvas").getContext("2d");
-function fit(b, w, h) { // judul selalu utuh: satu baris, atau dua baris kalau lebih besar
+function fit(b, w, h, keep = 0) { // judul selalu utuh: satu baris, atau dua baris kalau lebih besar
   pen.font = "600 100px " + b.look.ff;
-  const len = s => pen.measureText(s).width / 100 * 1.04, room = h * .84 - 14, words = b.judul.split(/\s+/);
+  const len = s => pen.measureText(s).width / 100 * 1.04, room = h * .84 - 14 - keep, words = b.judul.split(/\s+/);
   let best = { text: b.judul, fs: Math.min(15, w * .5, room / len(b.judul)) };
   for (let i = 1; i < words.length; i++) {
     const a = words.slice(0, i).join(" "), z = words.slice(i).join(" ");
     const fs = Math.min(15, w * .33, room / Math.max(len(a), len(z)));
-    if (fs > best.fs * 1.08) best = { text: a + "\n" + z, fs };
+    if (a.length > 3 && z.length > 3 && fs > best.fs * 1.08) best = { text: a + "\n" + z, fs };
   }
   return best;
 }
 function spineFace(b, w, h, zoom = 1) {
-  const f = fit(b, w / zoom, h / zoom), s = vars(el("span", "sp" + (b.h % 5 < 2 ? " ribbed" : "")), { sw: w + "px", sh: h + "px", fs: f.fs * zoom + "px" });
-  s.append(el("b", "", f.text)); return s;
+  const who = b.form === "flat" ? "" : b.penulis.split(/\s+/).pop(), small = Math.min(7.5, w / zoom * .2), keep = who.length * small * .78 + 10;
+  let f = who && fit(b, w / zoom, h / zoom, keep); const sign = f && f.fs >= 10; if (!sign) f = fit(b, w / zoom, h / zoom);
+  const s = vars(el("span", "sp" + (b.h % 5 < 2 ? " ribbed" : "")), { sw: w + "px", sh: h + "px", fs: f.fs * zoom + "px", as: small * zoom + "px" });
+  s.append(el("b", "", f.text)); if (sign) s.append(el("i", "", who)); return s;
 }
 function cover(b) {
   const longest = Math.max(...b.judul.split(/\s+/).map(w => w.length));
@@ -243,16 +268,15 @@ function cover(b) {
   c.append(el("b", "", b.judul));
   c.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 80" fill="${ink}" stroke="${ink}" stroke-width="1.8" aria-hidden="true">${ART[(b.h >>> 3) % ART.length]}</svg>`);
   c.append(el("i", "", b.penulis));
-  const src = safeUrl(b.cover);
-  if (src) { const im = el("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.onerror = () => im.remove(); im.src = src; c.append(im); }
+  if (b.art) { const im = el("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.onerror = () => im.remove(); im.src = b.art; if (!im.complete) { im.style.opacity = 0; im.onload = () => { im.style.opacity = 1; }; } c.append(im); }
   return c;
 }
 function build(b, form) { // elemen dibuat sekali lalu dipakai ulang, supaya bisa bergerak mulus
   b.form = form; b.lean = 0;
-  if (form === "front") [b.w, b.ht] = [120, 180];
+  if (form === "front") [b.w, b.ht] = [b.wide, b.tall];
   else if (form === "flat") [b.w, b.ht] = [150 + b.h % 24, 29 + (b.h >>> 3) % 6];
   else [b.w, b.ht] = [31 + b.h % 12 + (b.judul.length > 20 ? 5 : 0), 158 + (b.h >>> 4) % 36];
-  const e = vars(el("button", "book " + form), { ...b.look, w: b.w + "px", h: b.ht + "px", u: "1px" });
+  const e = vars(el("button", "book " + form), { ...b.look, w: b.w + "px", h: b.ht + "px", u: b.w / 120 + "px" });
   e.setAttribute("aria-label", [b.judul, b.penulis, b.reading && b.p + "% dibaca"].filter(Boolean).join(", ")); e.title = b.judul;
   e.append(form === "front" ? cover(b) : form === "flat" ? spineFace(b, b.ht, b.w) : spineFace(b, b.w, b.ht));
   if (b.reading) e.append(el("span", "ribbon", b.p + "%"));
@@ -262,8 +286,19 @@ function build(b, form) { // elemen dibuat sekali lalu dipakai ulang, supaya bis
 /* ---------- Susun rak ---------- */
 let books = [], loaded = false;
 const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+const preload = [];
+const loadArt = () => Promise.race([new Promise(r => setTimeout(r, 2500)), Promise.all(books.filter(b => b.art).map(b => new Promise(ok => { // ukuran buku mengikuti sampul aslinya
+  const im = new Image(); im.referrerPolicy = "no-referrer"; preload.push(im);
+  im.onload = () => { b.ratio = Math.max(.56, Math.min(.82, im.naturalWidth / im.naturalHeight)); ok(); }; im.onerror = () => { b.art = ""; ok(); }; im.src = b.art;
+})))]);
 function prepare() {
-  const cats = new Map();
+  books.forEach(b => { b.ratio ||= 2 / 3; b.tall = 172 + b.h % 15; b.wide = Math.round(b.tall * b.ratio); });
+  const cats = new Map(), room = $("shelves").clientWidth - 32 - 96;
+  const total = l => { const back = l.filter(b => !b.front).length; return l.reduce((s, b) => s + (b.front ? b.wide + 25 : 0), 0) + (back > 5 ? (back - 3) * 40 + 194 : back * 40); };
+  new Set(books.map(b => b.kategori)).forEach(k => { // pajang sampul sebanyak yang muat di satu papan
+    const l = books.filter(b => b.kategori === k && !b.reading);
+    for (const b of l) { if (b.front || !b.art) continue; b.front = true; if (total(l) > room) { b.front = false; break; } }
+  });
   books.forEach(b => { if (b.reading || b.front) build(b, "front"); else cats.set(b.kategori, [...(cats.get(b.kategori) || []), b]); });
   cats.forEach(l => l.forEach((b, i) => build(b, l.length > 5 && i >= l.length - 3 ? "flat" : "spine")));
 }
@@ -283,14 +318,14 @@ function render(animate) {
 
   books.forEach(b => b.el.getAnimations().forEach(a => a instanceof CSSTransition || a.cancel()));
   root.replaceChildren();
-  const width = root.clientWidth - 28; let n = 0;
+  const width = root.clientWidth - 32; let n = 0;
   groups.forEach(({ name, all }) => {
     let shelf, used = Infinity;
     const place = (e, w) => {
-      if (used + w > width) { finish(); const first = !shelf; shelf = el("div", "shelf"); if (first) shelf.append(el("span", "label", name)); root.append(shelf); used = 0; }
+      if (used + w > width) { finish(); const first = !shelf; shelf = el("div", "shelf"); if (first) { const tag = el("span", "label", name); tag.append(el("em", "", " · " + all.length)); shelf.append(tag); } root.append(shelf); used = 0; }
       shelf.append(e); used += w;
     };
-    const finish = () => { if (shelf && width - used > 100) shelf.insertAdjacentHTML("beforeend", DECOR[n++ % DECOR.length]); };
+    const finish = () => { if (!shelf) return; const free = width - used - 26, pick = DECOR[n % DECOR.length], d = pick.w <= free ? pick : DECOR[1]; if (d.w <= free) { shelf.insertAdjacentHTML("beforeend", d.html); n++; } };
     const spines = all.filter(b => b.form === "spine"), flats = all.filter(b => b.form === "flat");
     spines.forEach((b, i) => {
       const tilt = i > 1 && i === spines.length - 1, gap = tilt ? Math.ceil(b.ht * Math.sin(5 * Math.PI / 180)) : 0;
@@ -299,7 +334,7 @@ function render(animate) {
       b.el.style.rotate = b.lean + "deg"; b.el.style.marginLeft = (b.lean ? gap : 0) + "px";
     });
     if (flats.length) { const s = el("div", "stack"); s.append(...flats.map(b => b.el)); place(s, 194); }
-    all.filter(b => b.form === "front").forEach(b => place(b.el, 138));
+    all.filter(b => b.form === "front").forEach(b => place(b.el, b.w + 25));
     finish();
   });
   if (!list.length) { const s = el("div", "shelf"); s.append(el("p", "empty", books.length ? "Tidak ada buku yang cocok." : "Belum ada buku di rak.")); root.append(s); }
@@ -347,6 +382,7 @@ function openBook(b) {
   $("du").textContent = when; $("du").hidden = !when;
   $("dn").textContent = b.catatan || ""; $("dn").hidden = !b.catatan;
   const url = safeUrl(b.link); $("dl").hidden = !url; if (url) $("dl").href = url; else $("dl").removeAttribute("href");
+  $("dc").parentElement.style.setProperty("--bw", `calc(var(--bh) * ${b.ratio})`);
   $("dlg").showModal();
   const d = $("dc"), H = d.offsetHeight, size = (b.form === "flat" ? b.w : b.ht) / H;
   b.depth = b.form === "front" ? H * .13 : (b.form === "flat" ? b.ht : b.w) / size;
@@ -384,6 +420,7 @@ new ResizeObserver(() => { const w = $("shelves").clientWidth; if (w !== lastW) 
     try { const r = await fetch(SHEET_CSV_URL); if (!r.ok) throw new Error("HTTP " + r.status); books = parseCSV(await r.text()); }
     catch (e) { console.error(e); note = "Daftar buku gagal dimuat. Cek link CSV Google Sheets dan nama kolomnya."; }
   } else { books = parseCSV(CONTOH); note = "Ini masih data contoh."; }
+  await loadArt();
   $("note").textContent = note; $("note").hidden = !note;
   [...new Set(books.map(b => b.status))].forEach(s => $("status").add(new Option(s, s)));
   const year = new Date().getFullYear(), done = books.filter(b => /^selesai/i.test(b.status));
