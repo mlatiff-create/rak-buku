@@ -83,6 +83,8 @@ input[type=search],select,.add{background:var(--field);border:1px solid var(--li
 .cover b{position:relative;font:calc(var(--u)*18*var(--k))/1.12 var(--ff);overflow-wrap:anywhere}
 .cover i{position:relative;font:italic 400 calc(var(--u)*11)/1.2 var(--read)}
 .cover img{position:absolute;z-index:2;inset:0;width:100%;height:100%;object-fit:fill}
+.turn{position:absolute;z-index:4;left:50%;top:-12px;width:24px;height:24px;margin-left:-12px;border-radius:50%;color:#2f2117;font:400 14px/23px var(--script);text-align:center;background:#efe2c4;box-shadow:0 0 0 1px #6a533866,0 1px 3px #0008}
+.front .turn{left:auto;right:-5px;margin:0}
 .ribbon{position:absolute;z-index:4;top:-3px;right:9px;width:25px;height:41px;padding-top:11px;color:#fff;font:700 11px/1 var(--ui);text-align:center;background:linear-gradient(90deg,#0004,#ffffff2b 30%,#0000 60%,#0004),#a51e1c;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)}
 
 /* ---------- Kartu detail ---------- */
@@ -237,7 +239,8 @@ const isLight = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, 
 function make(b) {
   const h = hash(b.judul), c = /^#[0-9a-f]{6}$/i.test(b.warna) ? b.warna : COLORS[h % COLORS.length], light = isLight(c), gid = gutenId(b.link), own = LOOKS[gid] || [];
   const names = Object.keys(FONTS), font = FONTS[own[0] || names[h % names.length]], c2 = own[3] || (light ? "#3a2418" : "#1a1310");
-  return { ...b, h, gid, font, tpl: own[1] || FORMS[(h >>> 5) % FORMS.length], id: b.id || (gid ? "g" + gid : "s" + norm(b.judul)),
+  const plan = /^(\d{4})\D+(\d+)$/.exec(b.rencana || "");
+  return { ...b, h, gid, year: plan ? +plan[1] : 0, turn: plan ? +plan[2] : 0, rak: plan ? "Bacaan " + plan[1] : b.kategori || "Lainnya", font, tpl: own[1] || FORMS[(h >>> 5) % FORMS.length], id: b.id || (gid ? "g" + gid : "s" + norm(b.judul)),
     art: b.art || safeUrl(b.cover) || (gid && !/^polos$/i.test(b.cover || "") ? `https://www.gutenberg.org/cache/epub/${gid}/pg${gid}.cover.medium.jpg` : ""),
     look: { c, c2, fg: own[2] || (light ? "#2e1c0f" : "#f4e6c3"), fg2: isLight(c2) ? "#2e1c0f" : "#f0dcae", foil: light ? "#5a3a1f" : "#d8b160" },
     kategori: b.kategori || "Lainnya", status: b.status || "Belum dibaca", ...progress(b), updated: day(b.update), done: day(b["tanggal selesai"]),
@@ -297,9 +300,10 @@ function build(b, form) {
   else if (form === "flat") [b.w, b.ht] = [148 + b.h % 26, 29 + (b.h >>> 3) % 8];
   else [b.w, b.ht] = [30 + b.h % 15 + (b.judul.length > 20 ? 5 : 0), 154 + (b.h >>> 4) % 40];
   const e = vars(el("button", "book " + form), { ...b.look, w: b.w + "px", h: b.ht + "px", u: b.w / 120 + "px" });
-  e.setAttribute("aria-label", [b.judul, b.penulis, b.reading && b.p + "% dibaca"].filter(Boolean).join(", ")); e.title = b.judul;
+  e.setAttribute("aria-label", [b.judul, b.penulis, b.reading ? b.p + "% dibaca" : b.year && `urutan ${b.turn} ${b.rak}`].filter(Boolean).join(", ")); e.title = b.judul;
   e.append(form === "front" ? cover(b) : form === "flat" ? spineFace(b, b.ht, b.w) : spineFace(b, b.w, b.ht));
   if (b.reading) e.append(el("span", "ribbon", b.p + "%"));
+  else if (b.year) e.append(el("span", "turn", b.turn));
   e.onclick = () => openBook(b); b.el = e;
 }
 const loadArt = b => b.art && !b.img ? new Promise(ok => {
@@ -315,12 +319,15 @@ function prepare() {
   const cats = new Map(), room = $("shelves").clientWidth - 32 - 96;
   books.forEach(b => { b.ratio ||= 2 / 3; b.tall = 170 + b.h % 17; b.wide = Math.round(b.tall * b.ratio); b.front = b.wantFront; });
   const total = l => { const back = l.filter(b => !b.front).length; return l.reduce((s, b) => s + (b.front ? b.wide + 25 : 0), 0) + (back > 5 ? (back - 3) * 41 + 194 : back * 41); };
-  new Set(books.map(b => b.kategori)).forEach(k => { // pajang sampul sebanyak yang muat di satu papan
-    const l = books.filter(b => b.kategori === k && !b.reading);
+  new Set(books.filter(b => b.year).map(b => b.rak)).forEach(k => { // rak rencana: berurutan, sampul semua kalau cukup tiga papan, selain itu punggung semua
+    const l = books.filter(b => b.rak === k && !b.reading), front = l.reduce((s, b) => s + b.wide + 25, 0) <= (room + 96) * 2.6; l.forEach(b => { b.front = front; });
+  });
+  new Set(books.filter(b => !b.year).map(b => b.rak)).forEach(k => { // pajang sampul sebanyak yang muat di satu papan
+    const l = books.filter(b => b.rak === k && !b.reading);
     for (const b of l) { if (b.front || !b.img) continue; b.front = true; if (total(l) > room) { b.front = false; break; } }
   });
-  books.forEach(b => { if (b.reading || b.front) build(b, "front"); else cats.set(b.kategori, [...(cats.get(b.kategori) || []), b]); });
-  cats.forEach(l => l.forEach((b, i) => build(b, l.length > 5 && i >= l.length - 3 ? "flat" : "spine")));
+  books.forEach(b => { if (b.reading || b.front) build(b, "front"); else cats.set(b.rak, [...(cats.get(b.rak) || []), b]); });
+  cats.forEach(l => l.forEach((b, i) => build(b, !b.year && l.length > 5 && i >= l.length - 3 ? "flat" : "spine")));
 }
 function walls(count, move) { // dinding rak terpisah dari buku, jadi tinggi lemari berubah tanpa menata ulang halaman
   const box = $("walls"), old = [...box.children].filter(w => !w.gone), anims = [];
@@ -347,21 +354,23 @@ function render(animate) {
   $("count").textContent = list.length === books.length ? `${books.length} buku` : `${list.length} dari ${books.length} buku`;
   const groups = new Map(), add = (k, name, b) => { if (!groups.has(k)) groups.set(k, { name, all: [] }); groups.get(k).all.push(b); };
   list.filter(b => b.reading).forEach(b => add("*", "Lagi dibaca", b));
-  list.filter(b => !b.reading).forEach(b => add("k:" + b.kategori, b.kategori, b));
+  list.filter(b => !b.reading && b.year).sort((a, b) => a.year - b.year || a.turn - b.turn).forEach(b => add("k:" + b.rak, b.rak, b));
+  list.filter(b => !b.reading && !b.year).forEach(b => add("k:" + b.rak, b.rak, b));
 
   books.forEach(b => b.el.getAnimations().forEach(a => a instanceof CSSTransition || a.cancel()));
   root.replaceChildren();
   const width = root.clientWidth - 32; let n = 0, count = 0;
   const board = () => { const s = el("div", "shelf"); root.append(s); count++; return s; };
   groups.forEach(({ name, all }) => {
-    let shelf, used = Infinity;
+    let shelf, used = Infinity, on = 0, most = Infinity; const need = b => b.w + (b.form === "front" ? 25 : 0);
+    if (all[0].year && !all[0].reading) { let rows = 1, x = 0; all.forEach(b => { if (x + need(b) > width) { rows++; x = 0; } x += need(b); }); most = Math.ceil(all.length / rows); } // bagi rata antar papan
     const finish = () => {
       if (!shelf) return; const free = width - used - 26, pick = DECOR[n % DECOR.length], d = pick.w <= free ? pick : DECOR[1];
       if (d.w <= free) { const im = el("img", "decor"); im.src = d.src; im.width = d.w; im.height = 164; im.alt = ""; shelf.append(im); n++; }
     };
     const place = (e, w) => {
-      if (used + w > width) { finish(); const first = !shelf; shelf = board(); if (first) { const tag = el("span", "label", name); tag.append(el("em", "", all.length)); shelf.append(tag); } used = 0; }
-      shelf.append(e); used += w;
+      if (used + w > width || on >= most) { finish(); const first = !shelf; shelf = board(); if (first) { const tag = el("span", "label", name); tag.append(el("em", "", all.length)); shelf.append(tag); } used = 0; on = 0; }
+      shelf.append(e); used += w; on++;
     };
     const spines = all.filter(b => b.form === "spine"), flats = all.filter(b => b.form === "flat");
     spines.forEach((b, i) => {
