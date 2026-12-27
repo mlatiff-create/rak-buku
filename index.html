@@ -561,6 +561,11 @@ function attach(f) { // cocokkan dengan buku di Sheet, atau jadi buku baru di pe
   if (f.cover && !b.art) b.art = URL.createObjectURL(f.cover);
   b.file = f.blob; b.type = f.type; b.fileId = f.id; b.src = null; return b;
 }
+function pdfInfo(m, name) { // judul bawaan PDF sering cuma nama file kerja penerbit ("00pre.fm"); kalau begitu pakai nama filenya
+  const t = (m.Title || "").trim(), a = (m.Author || "").trim();
+  if (/\p{L}/u.test(t) && !/^(untitled|microsoft (word|powerpoint)\b)|\.(fm|book|docx?|rtf|odt|txt|pptx?|indd|indb|qxd|qxp|pmd|p65|tex|dvi|e?ps|pdf|html?|tiff?|jpe?g)$/i.test(t)) return { judul: t, penulis: a };
+  const [judul, penulis = ""] = name.split(/\s+-\s+/); return { judul: judul || name, penulis };
+}
 async function importFile(file) {
   const say = s => { $("note").textContent = s; $("note").hidden = !s; };
   try {
@@ -569,7 +574,7 @@ async function importFile(file) {
     if (type === "pdf") {
       const s = await pdfSource(buf.slice(0)), m = (await s.doc.getMetadata().catch(() => null))?.info || {}, page = await s.doc.getPage(1), v = page.getViewport({ scale: 440 / page.getViewport({ scale: 1 }).width }), c = el("canvas");
       c.width = v.width; c.height = v.height; await page.render({ canvasContext: c.getContext("2d"), viewport: v }).promise;
-      info = { judul: m.Title?.trim() || name, penulis: m.Author?.trim() || "", cover: await new Promise(r => c.toBlob(r, "image/jpeg", .86)) };
+      info = { ...pdfInfo(m, name), cover: await new Promise(r => c.toBlob(r, "image/jpeg", .86)) };
     } else { info = await readEpub(buf); if (!info.paras.length) throw new Error("Tidak ada teks yang bisa dibaca"); info = { judul: info.judul || name, penulis: info.penulis, cover: info.cover }; }
     const f = { id: "f" + norm(info.judul).replace(/ /g, "-") + "-" + type, type, ...info, blob: new Blob([buf]) };
     await files("readwrite", s => s.put(f)); navigator.storage?.persist?.();
