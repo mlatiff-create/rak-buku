@@ -879,7 +879,7 @@ function summary() {
   $("judul").textContent = document.title = JUDUL_RAK; $("note").textContent = "Memuat daftar buku..."; $("note").hidden = false; walls(2, false); $("shelves").style.minHeight = 2 * SH + "px";
   const own = files("readonly", s => s.getAll()).catch(() => []), fresh = grab(SHEET_CSV_URL).then(r => r.text()); fresh.catch(() => {});
   const ready = Promise.all([textures(), within(Promise.all(Object.values(FONTS).map(f => document.fonts.load(face(f, 20)).catch(() => {}))), 3000)]);
-  const show = async csv => { const next = parseCSV(csv); books = next; recent(); (await own).forEach(attach); await Promise.all([ready, within(Promise.all(books.map(loadArt)), 3000)]); prepare(); loaded = true; $("shelves").style.minHeight = ""; summary(); $("note").hidden = true; };
+  const show = async csv => { const next = parseCSV(csv); loaded = false; books = next; recent(); (await own).forEach(attach); await Promise.all([ready, within(Promise.all(books.map(loadArt)), 3000)]); prepare(); loaded = true; $("shelves").style.minHeight = ""; summary(); $("note").hidden = true; };
   pull().catch(e => console.warn("Posisi belum diambil:", e.message)).then(flush);
   // Tampilkan daftar terakhir dulu, lalu perbarui kalau Sheet berubah.
   const old = store.get("csv"); let shown = false; if (old) try { await show(old); render(true); shown = true; } catch (e) { console.error(e); }
