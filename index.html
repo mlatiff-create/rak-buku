@@ -152,7 +152,7 @@ footer{margin-top:34px;color:var(--muted);font-size:15px}footer button{border:0;
 <dialog class="mini" id="ld" aria-labelledby="lt"><form id="lf"><h2 id="lt">Sambungkan progres</h2><p>Di Google Sheets, buka menu <b>Rak Buku</b>, pilih <b>Sambungkan perangkat</b>, lalu tempel kodenya di sini.</p><textarea id="lk" rows="4" required aria-label="Kode sambung" spellcheck="false"></textarea><p class="err" id="le" role="alert" hidden></p><div class="acts"><button class="btn main" id="lg">Sambungkan</button><button class="btn" id="lx" type="button">Batal</button></div></form></dialog>
 <dialog id="dlg" aria-labelledby="dt"><div class="scrim" id="scrim"></div><div class="panelbg" id="panel"></div>
 <div class="detail"><div class="stand" id="stand"><div class="floor" id="floor"></div><div class="fly" id="fly"><div class="b3d" id="dc"></div></div></div><div class="info" id="info">
- <h2 id="dt"></h2><p class="muted" id="da"></p><div class="bar" id="db"><i></i></div><p id="ds"></p><p class="muted" id="du"></p><p id="dn"></p><p class="err" id="de" role="alert" hidden></p>
+ <h2 id="dt"></h2><p class="muted" id="da"></p><div class="bar" id="db"><i></i></div><p id="ds"></p><p class="muted" id="du"></p><p id="dn"></p><p class="muted" id="dg" hidden>PDF ini hanya bisa dibuka teman yang diundang ke folder Drive. Masuk dulu dengan akun Google yang diundang.</p><p class="err" id="de" role="alert" hidden></p>
  <div class="acts"><button class="btn main" id="dr">Baca</button><a class="btn" id="dl" target="_blank" rel="noopener noreferrer">Buka sumber</a><button class="btn" id="dh">Hapus file</button><button class="btn" id="dx">Tutup</button></div>
 </div></div>
 <div class="reader quiet" id="reader" hidden>
@@ -235,6 +235,7 @@ const FONTS = { cinzel: '700 1px Cinzel', deco: '400 1px Limelight', goth: '700 
 const LOOKS = { 2680: ["cinzel", "ribs"], 64317: ["deco", "plain", "#f4d98a"], 345: ["goth", "plain", "#b02318"], 132: ["cinzel", "plain", "#dcb45c"], 1497: ["corm", "band", "#2a2320", "#2a2624"], 1232: ["fell", "panel", "", "#1d1513"], 4363: ["corm", "ribs"], 205: ["fell", "tag"], 1228: ["corm", "ribs", "#e6c05a"], 84: ["slim", "band", "#fffbe9", "#23301a"], 1342: ["swash", "plain", "#e7cf92"], 2701: ["slim", "plain", "#f5f1e6"], 1260: ["fell", "ribs"], 768: ["play", "tag"], 98: ["play", "panel", "", "#2f2718"], 2554: ["slim", "band", "#fff4e6", "#231a17"], 174: ["goth", "panel", "", "#7b1f1c"], 5200: ["slim", "plain", "#f0ece4"], 1661: ["swash", "ribs"], 120: ["swash", "panel", "", "#8b3319"], 1184: ["fell", "band", "#8d2b1e", "#8d2b1e"], 11: ["swash", "band", "#2a1c16", "#a5321f"], 35: ["corm", "plain", "#2b211a"], 36: ["slim", "tag"] };
 const COLORS = ["#7a3b2e", "#24465f", "#2f5d50", "#c79a3b", "#40304f", "#d6c7a1", "#8c2f25", "#1f2a2e"], FORMS = ["ribs", "band", "tag", "panel", "plain"];
 const gutenId = u => (/^https?:\/\/(?:www\.)?gutenberg\.org\/(?:ebooks|files|cache\/epub)\/(\d+)/.exec(u || "") || [])[1];
+const inDrive = u => /^https:\/\/(drive|docs)\.google\.com\//.test(u);
 const isLight = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return r * .299 + g * .587 + b * .114 > 135; };
 function make(b) {
   const h = hash(b.judul), c = /^#[0-9a-f]{6}$/i.test(b.warna) ? b.warna : COLORS[h % COLORS.length], light = isLight(c), gid = gutenId(b.link), own = LOOKS[gid] || [];
@@ -350,7 +351,7 @@ function render(animate) {
   const origin = root.getBoundingClientRect();
   if (move) books.forEach(b => { if (b.el.isConnected) { const s = getComputedStyle(b.el); before.set(b, { at: mid(b.el), rot: s.rotate, fade: s.opacity }); } });
   const q = $("q").value.trim().toLowerCase(), st = $("status").value;
-  const list = books.filter(b => (!st || b.status === st) && (b.judul + " " + b.penulis).toLowerCase().includes(q));
+  const list = books.filter(b => (!st || b.status === st) && [b.judul, b.penulis, b["dari siapa"]].join(" ").toLowerCase().includes(q));
   $("count").textContent = list.length === books.length ? `${books.length} buku` : `${list.length} dari ${books.length} buku`;
   const groups = new Map(), add = (k, name, b) => { if (!groups.has(k)) groups.set(k, { name, all: [] }); groups.get(k).all.push(b); };
   list.filter(b => b.reading).forEach(b => add("*", "Lagi dibaca", b));
@@ -416,13 +417,14 @@ function shelfPose(b) { // posisi 3D yang persis menimpa buku di rak
 }
 function details(b) {
   const pos = store.get("pos:" + b.id), text = b.file || b.gid;
-  $("dt").textContent = b.judul; $("da").textContent = [b.penulis, b.kategori].filter(Boolean).join(" · ");
+  $("dt").textContent = b.judul; $("da").textContent = [b.penulis, b.kategori, b["dari siapa"] && "dari " + b["dari siapa"]].filter(Boolean).join(" · ");
   const owner = b.reading ? `${b.status}, ${b.p}%` + (b.page && b.total && b.total !== 100 ? ` (halaman ${b.page} dari ${b.total})` : "") : b.local ? "" : b.status;
   $("ds").textContent = [owner, pos ? `Posisi di perangkat ini: ${pos.pct}%` : ""].filter(Boolean).join(". "); $("ds").hidden = !$("ds").textContent;
   const bar = pos ? pos.pct : b.p; $("db").hidden = !bar; $("db").firstChild.style.width = bar + "%";
   const when = b.done && /^selesai/i.test(b.status) ? "Selesai " + tgl(b.done) : b.updated ? "Diperbarui " + tgl(b.updated) : "";
   $("du").textContent = when; $("du").hidden = !when; $("dn").textContent = b.catatan || ""; $("dn").hidden = !b.catatan; $("de").hidden = true;
   const url = safeUrl(b.link); $("dl").hidden = !url; if (url) $("dl").href = url; else $("dl").removeAttribute("href");
+  const drive = inDrive(url); $("dl").textContent = drive ? "Baca di Google Drive" : "Buka sumber"; $("dg").hidden = !drive;
   $("dl").classList.toggle("main", !text); $("dr").hidden = !text; $("dr").textContent = pos ? "Lanjut baca" : "Baca"; $("dr").removeAttribute("aria-busy");
   $("dh").hidden = !b.file; $("dh").textContent = "Hapus file";
 }
